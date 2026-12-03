@@ -22,6 +22,10 @@ do
         || true
 done
 tmux send-keys -t scenario_manager C-c 2>/dev/null || true
-"${GUARDIAN_ROBOT_PATH}/tools/bin/50_cancel_all.py"
+
+# 実行待ちのアクションを取り消す (シナリオを起動するロボット側 (ON_ROBOT=1) だけ)
+if [ "${ON_ROBOT}" = "1" ]; then
+    "${GUARDIAN_ROBOT_PATH}/tools/bin/50_cancel_all.py"
+fi
 
 echo kill_sessions completed

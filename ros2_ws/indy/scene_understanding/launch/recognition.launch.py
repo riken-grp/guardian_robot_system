@@ -42,9 +42,8 @@ def generate_launch_description():
         [
             # フレームゲート: カメラの color / depth を stamp で対応付け、rate [Hz] で
             # 間引いて同じフレームを全認識ノードに配る (depth の stamp は color に揃える)。
-            # 以前の topic_tools relay の置き換え。zenoh-bridge 経由ではホストあたり
-            # 1 本しかネットワークを流れないので、relay で購読を束ねる必要はない。
-            # 出力トピック名は relay 時代と同じなので下流の remap は変更不要。
+            # zenoh-bridge 経由ではホストあたり 1 本しかネットワークを流れないので、
+            # 購読を束ねる中継ノードは置かない。
             Node(
                 package="scene_understanding",
                 executable="frame_gate_node",

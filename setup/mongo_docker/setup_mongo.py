@@ -371,4 +371,8 @@ def main(argv=None, input_func: Callable[[str], str] = input) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (KeyboardInterrupt, EOFError):
+        print("\n中断しました（最初からやり直せます）", file=sys.stderr)
+        sys.exit(130)

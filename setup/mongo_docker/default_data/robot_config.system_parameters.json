@@ -292,6 +292,6 @@
         "$numberDouble": "0.35"
       }
     },
-    "comment": "__ROBOT_NAME__ motor params (from the removed blr/gestures_modes/config/motors_params.yaml, commit 8f7ab422)"
+    "comment": "__ROBOT_NAME__ motor params"
   }
 ]
