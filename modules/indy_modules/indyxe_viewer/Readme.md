@@ -129,12 +129,24 @@ This project integrates FastAPI with ROS2 to provide a web interface for interac
 
 ## Launch with module_launch
 
-On a machine set up with `~/indy.env`, the viewer can be started without options by
-`$GUARDIAN_ROBOT_PATH/modules/module_launch/available/30_indyxe_viewer.sh` (or by linking it into `module_launch/enable`).
-It runs `uv run main.py --robot $ROBOT_NAME --web-port $INDYXE_VIEWER_PORT --db-host $MONGO_URI --db-port $MONGO_PORT $INDYXE_VIEWER_OPTS`
-in the tmux session `30_indyxe_viewer`, after sourcing `$GUARDIAN_ROBOT_PATH/ros2_ws/install/setup.bash`.
-`INDYXE_VIEWER_PORT` defaults to `8000`; `INDYXE_VIEWER_OPTS` passes extra options (e.g. `--battery-qos sensor_data`).
-The ROS domain is taken from `ROS_DOMAIN_ID`.
+The viewer runs on the server machine. On the server, ROS 2 is available only in the Apptainer container
+(`setup/container_image/ros2_12-6-3_on_server.sif`), so `$GUARDIAN_ROBOT_PATH/modules/module_launch/available/30_indyxe_viewer.sh`
+(run on the host, or linked into `module_launch/enable`) starts it in the container, in the tmux session `30_indyxe_viewer`:
+it sources `~/indy.env`, `/opt/ros/humble/setup.bash` and `$GUARDIAN_ROBOT_PATH/ros2_ws/install/setup.bash`, then runs
+`uv run --frozen main.py --robot $ROBOT_NAME --web-port $INDYXE_VIEWER_PORT --db-host $MONGO_URI --db-port $MONGO_PORT $INDYXE_VIEWER_OPTS`
+with the host's `uv` (the container has no `uv`; `$HOME` is mounted in the container).
+
+- Create `.venv` once inside the container, so that it uses the container's Python 3.10
+  (see "9. 起動スクリプトの準備" of `docs/手順書/サーバマシン構築.md`):
+  ```bash
+  apptainer shell $GUARDIAN_ROBOT_PATH/setup/container_image/ros2_12-6-3_on_server.sif
+  cd $GUARDIAN_ROBOT_PATH/modules/indy_modules/indyxe_viewer && ~/.local/bin/uv sync
+  ```
+- `INDYXE_VIEWER_PORT` defaults to `8000`; `INDYXE_VIEWER_OPTS` passes extra options (e.g. `--battery-qos sensor_data`).
+  The ROS domain is taken from `ROS_DOMAIN_ID`.
+- One viewer runs per `~/indy.env` (server account), for its `ROBOT_NAME`. When several accounts on one server machine run viewers,
+  give each account its own `INDYXE_VIEWER_PORT`.
+  The script does not start the viewer if the port is already in use, and reports an error if the session ends right after launch.
 
 ## File Structure
 

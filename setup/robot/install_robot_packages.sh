@@ -24,7 +24,7 @@ ZENOH_VERSION=1.9.0
 NUMPY_SPEC="numpy==1.24.4"
 OPENCV_SPEC="opencv-python<4.12"
 
-ALL_STEPS=(base ros2 python zenoh chrony mic2sock avahi pyindy node rism2 viewer check)
+ALL_STEPS=(base ros2 python zenoh chrony mic2sock avahi pyindy node rism2 check)
 DEFAULT_STEPS=("${ALL_STEPS[@]}")
 
 
@@ -83,7 +83,6 @@ usage() {
   pyindy    pyindy（modules/pyindy）と依存ライブラリ
   node      Node.js（LTS）と chat_monitor のライブラリ
   rism2     uv とシナリオマネージャ（rism2）の依存
-  viewer    indyxe_viewer の依存
   check     インストール結果の確認
 EOF
 }
@@ -242,16 +241,6 @@ step_rism2() {
   uv=$(uv_bin)
   "$uv" --version
   (cd "$REPO/modules/scenario_manager/rism2" && "$uv" sync)
-}
-
-# ---------------------------------------------------------------
-# 2.10. indyxe_viewer
-# ---------------------------------------------------------------
-step_viewer() {
-  log "2.10. indyxe_viewer"
-  local uv
-  uv=$(uv_bin)
-  (cd "$REPO/modules/indy_modules/indyxe_viewer" && "$uv" sync)
 }
 
 # ---------------------------------------------------------------

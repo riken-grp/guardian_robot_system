@@ -34,7 +34,6 @@
 |20_grs_action_volume|スピーカーの音量変更|robot|volume_launch.py|○|
 |20_grs_action_watchdog|Watchdog|robot|ros_watchdog_launch.py|○|
 |30_chat_monitor|会話ログ配信(HTTP API)|chat-bubble|getData.js|○|
-|30_indyxe_viewer|ロボットの状態表示・操作画面(Webページ)<br>カメラ、バッテリー、シナリオの状態、地図、聞き取った言葉、行動の表示と、移動・発話の操作|indyxe_viewer|main.py|任意|
 
 ※ローバのドライバ(amr_ros_driver。02_indyXe_rover_baseで起動)は、本リポジトリにソースコードが含まれない。ノード名とROSのインターフェースは、別紙[amr_ros_driver仕様書.md](amr_ros_driver仕様書.md)を参照すること。
 
@@ -43,6 +42,7 @@
 |セッション名|概要|パッケージ|launch|enable登録|
 |---|---|---|---|---|
 |000_zenoh_bridge|zenoh-bridge-ros2dds|-|-|○|
+|30_indyxe_viewer|ロボットの状態表示・操作画面(Webページ)<br>カメラ、バッテリー、シナリオの状態、地図、聞き取った言葉、行動の表示と、移動・発話の操作<br>※~/indy.envの`ROBOT_NAME`のロボットを表示する(アカウントごとに1つ)。1台のサーバマシンの複数のアカウントで起動する場合は、アカウントごとにポート番号(`INDYXE_VIEWER_PORT`)を分ける。|indyxe_viewer|main.py|任意|
 |50_grsrv_asr|音声認識(関連機能を複数起動)|asr|all_asr_launch.py|○|
 |50_grsrv_db_management|データベース管理|db_management|db_management.launch.py|○|
 |50_grsrv_human_tracker|人物検出・追跡|human_tracker|human_tracker.launch.py|○|

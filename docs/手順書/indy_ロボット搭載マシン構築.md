@@ -220,16 +220,6 @@ ROSの通信はマシン内に限定しているため、サーバマシンな�
 
    ※シナリオマネージャは、サーバマシンの設定DB(既定のポート9100)とロボットDB(e.g. 9110)に接続する。ロボット搭載マシンから両方のポートに到達できること。
 
-### 2.10. indyxe_viewerの準備(uv)
-
-ロボットの状態表示・操作画面(indyxe_viewer)の依存パッケージをインストールする。起動スクリプトの登録は「8. 起動スクリプトの準備」の手順6で行う(任意)。
-
-1. 以下のコマンドを実行する。
-   ```
-   cd $GUARDIAN_ROBOT_PATH/modules/indy_modules/indyxe_viewer
-   uv sync
-   ```
-
 # 後半: 手動設定
 
 「1. 一括インストール」の後に、以下を順に実施する。
@@ -467,18 +457,6 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
 5. ブラウザで`http://<ロボット搭載マシンのホスト名>:3000/`を開き、会話ログ(chat_monitor)が表示されることを確認する。  
    ※chat_monitorは、MongoDBの接続先として~/indy.envの`MONGO_URI`、`MONGO_PORT`を使用する。  
    ※ポート番号はchat_monitorの`config_server.js`の`display_port`で変更できる。
-
-
-6. (任意)ロボットの状態表示・操作画面(indyxe_viewer)を使う場合は、以下のコマンドを実行し、起動スクリプトを登録する(依存パッケージは「2.10. indyxe_viewerの準備(uv)」でインストール済み)。  
-   ※indyxe_viewerは、カメラ、バッテリー、シナリオの状態、地図、聞き取った言葉、ロボットの行動を表示し、移動・発話を操作するWebページである。詳細は[README](../../modules/indy_modules/indyxe_viewer/Readme.md)を参照。  
-   ※ロボット名・MongoDBの接続先は~/indy.envの`ROBOT_NAME`、`MONGO_URI`、`MONGO_PORT`を使用する。ポート番号は`INDYXE_VIEWER_PORT`(未設定の場合は8000)で変更できる。
-   ```
-   cd ~/module_launch/enable
-   ln -s ../available/30_indyxe_viewer.sh .
-   ```
-
-   module_launch.shで起動後、ブラウザで`http://<ロボット搭載マシンのホスト名>:8000/`を開き、画面が表示されることを確認する。  
-   ※認証が無く、ロボットの移動・発話を操作できるため、信頼できるネットワーク内でのみ使用すること。
 
 ## 9. 地図の作成
 
