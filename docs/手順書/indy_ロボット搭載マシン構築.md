@@ -256,6 +256,16 @@ ROSの通信はマシン内に限定しているため、サーバマシンな�
    chronyc tracking
    ```
 
+   ※restartの直後は同期前のため、`Reference ID`が`00000000 ()`、`Leap status`が`Not synchronised`と表示される。1分ほど待ってから、もう一度`chronyc tracking`を実行する。  
+   　同期の状況は`chronyc sources -v`でも確認できる。サーバマシンの行の先頭が`^*`になれば同期している(`^?`は応答が無い状態)。
+
+   ※数分待っても`Not synchronised`のままの場合は、以下を順に確認する。
+   1. サーバマシンの/etc/chrony/chrony.confの`allow`に、ロボット搭載マシンのIPアドレスを含むネットワークが設定されているか([サーバマシン構築.md](サーバマシン構築.md)の「1. 時刻同期設定(NTPサーバ)」の手順3)。  
+      例の`192.168.0.0/24`のままで、ロボット搭載マシンのIPアドレスが`192.168.1.x`などの別のネットワークの場合は同期できない。`allow`を変更した場合は、サーバマシンで`sudo systemctl restart chrony`を実行する。
+   2. サーバマシン自身が同期しているか。サーバマシンで`chronyc tracking`を実行し、`Leap status`が`Normal`であることを確認する。  
+      サーバマシンがインターネット上のNTPサーバに接続できない環境では、サーバマシンが同期できず、時刻を配信しない。この場合は、サーバマシンの/etc/chrony/chrony.confに`local stratum 10`を追加し、`sudo systemctl restart chrony`を実行する(サーバマシン自身の時計を基準に時刻を配信する設定)。
+   3. ロボット搭載マシンからサーバマシンのUDP 123番ポートに届くか。サーバマシンでファイアウォール(ufw)を有効にしている場合は、`sudo ufw allow 123/udp`で許可する。
+
 ## 4. Avahi設定
 
 Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local`で名前解決できるようにする。  

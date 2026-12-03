@@ -35,6 +35,13 @@ Indyを動かす場合はロボット搭載マシンとサーバマシン、robo
   - [docs/手順書/indy_ロボット搭載マシン構築.md](../手順書/indy_ロボット搭載マシン構築.md)
 - robodj(robodjを使う場合のみ)
   - [docs/手順書/robodj構築.md](../手順書/robodj構築.md)
+- Windowsマシン(AudioTrackerなどWindows側の音声認識関連機能を使う場合のみ)
+  - 以下のコマンドで、Windows用のリポジトリ(indy-win。オーディオトラッカー、mic2sockの受信側(shim)、時刻同期ツールなどの実行ファイル一式)をクローンする。  
+    セットアップ(`indy`フォルダを`C:/`にコピーし、各設定ファイルにIPアドレス・ポートを設定する)は、indy-winのREADMEを参照すること。
+    ```
+    git clone https://github.com/sigroup-official/indy-win.git
+    ```
+  - ※Windowsマシンを使うのは、ロボット搭載マシンで`10_indyXe_mic2sock_16ch`(mic2sock)を使う構成の場合である。既定のマイクアレイ(`05_indyXe_microphone_array`)を使う構成では不要。
 
 ### 2.2. 起動スクリプトの配置
 
@@ -118,7 +125,8 @@ tmux source ~/.tmux.conf
 
 #### ③ WindowsマシンでのAudioTracker関連機能の起動方法
 
-★TODO
+Windowsマシンで、`C:/indy/audiotracker-launch.bat`を実行する(バッチ内のすべてのモジュールが起動する)。  
+正しく動作しているかの確認方法と、うまく動かない場合の対処は、indy-win(「2.1. マシンの構築」参照)のREADMEを参照すること。
 
 ### 2.5. シナリオの起動
 
@@ -188,7 +196,7 @@ tmux source ~/.tmux.conf
 
 #### ③ WindowsマシンでのAudioTracker関連機能の終了方法
 
-★TODO
+Windowsマシンで、`audiotracker-launch.bat`で起動したモジュール(array-receiver、soundloc、audio tracker GUI)のウィンドウをすべて閉じる。
 
 ### 3.2. ロボットの電源を切る
 
@@ -509,6 +517,88 @@ MongoDBは、設定DBとロボットDBの2種類がある。主なパラメー�
 追加・変更したシナリオは、シナリオマネージャを再起動しなくても反映される(メインシナリオは次のシナリオを選ぶときに読み込み、サブシナリオは変更を検知して読み直す)。  
 シナリオの形がスキーマ(`modules/scenario_manager/rism2/src/rism2/schemas/scenario.schema.json`)に合わない場合は、シナリオマネージャのログに警告が出る(実行は止まらない)。  
 不要になったシナリオは、Documentを削除するか、`status`を`inactive`にする(`inactive`のシナリオは自動では選ばれないが、`next_scenarios`、`include`からは実行できる)。
+
+### 5.3. 地図・姿勢・目の画像の追加
+
+Indyの動きは、地図、姿勢(ActionPrimitives)、目の画像を追加して増やせる。  
+地図と目の画像は、追加したファイルがgitの管理対象にならない(`world/map`、`lcd_control/image`の`.gitignore`で、既定のファイル以外を除外している)。環境ごとのファイルは、既定のファイルとは別の名前で追加すること。
+
+#### ① 地図
+
+1. SLAMで地図を作成し、`ros2_ws/indy/world/map`に置いて、worldパッケージをビルドする。  
+   手順は、[indy_ロボット搭載マシン構築.md](../手順書/indy_ロボット搭載マシン構築.md)の「9. 地図の作成」を参照すること(進入禁止エリア(keepoutマップ)の作成方法も記載している)。
+
+2. ロボットDBの`robot_config`/`system_parameters`の`map_server`で、`map_yaml_file`(と、必要な場合は`keepout_yaml_file`)を新しい地図のファイル名に変更する(「5.1. MongoDBでのパラメータ設定」参照)。
+
+3. 地図の座標を使う設定を、新しい地図の座標に合わせて変更する。
+   - ロボット搭載マシンの~/indy.envの`STATION_POSE`(充電ステーションの位置)
+   - シナリオの`navigation`の座標
+
+#### ② 姿勢(ActionPrimitives)
+
+シナリオの`gesture`で指定する姿勢は、ロボットDBの`persona`/`ActionPrimitives`に、1つの姿勢を1つのDocumentとして登録する。  
+姿勢は動作のたびにMongoDBから読み込むため、追加・変更した姿勢は、再起動しなくても反映される。
+
+1. 姿勢の角度を決める。  
+   「4.2. 主なROSトピックによる操作方法」の「⑦ 腕の角度変更指令」「⑧ 首、腰の角度変更指令」で実際にロボットを動かし、角度を確かめる。  
+   ※現在の角度は、`ros2 topic echo --once /<ロボット名>/right_arm/joints`(左腕は`left_arm`)で確認できる。
+
+2. ロボットDBのWeb UIで、Databases「persona」→ Collections「ActionPrimitives」を開く。  
+   似た姿勢のDocumentを開いて内容(`_id`を除く)をコピーし、「New Document」で新しいDocumentを作成して貼り付け、以下の形に書き換えて保存する。
+
+   1つの姿勢(`simple`)の場合:
+   ```
+   {
+       "name": "<姿勢名>",
+       "option": {
+           "type": "simple",
+           "hold_time": 0.0,
+           "head": [<首(yaw)>, <首(pitch)>],
+           "body": [<腰(pitch)>],
+           "rightArm": [<右腕 a>, <右腕 b>, <右腕 c>, <右腕 d>],
+           "leftArm": [<左腕 a>, <左腕 b>, <左腕 c>, <左腕 d>]
+       }
+   }
+   ```
+
+   複数の姿勢を順に取る動き(`compound`)の場合:
+   ```
+   {
+       "name": "<姿勢名>",
+       "option": {
+           "type": "compound",
+           "hold_time": <各姿勢の間隔[秒]>,
+           "simple_poses": ["<姿勢名1>", "<姿勢名2>", "<姿勢名1>"]
+       }
+   }
+   ```
+
+   |フィールド|内容|
+   |---|---|
+   |name|姿勢名。シナリオの`gesture`の`option.command`に書く名前。他の姿勢と重ならない名前にする。|
+   |option.type|`simple`(1つの姿勢)、`compound`(`simple_poses`の姿勢を順に取る)|
+   |option.head、body|首(yaw、pitch)、腰(pitch)の角度[rad]。範囲は「⑧ 首、腰の角度変更指令」を参照。|
+   |option.rightArm、leftArm|腕の4つの関節の角度[rad]。順番(bracket_arm_a → b → c → d)と範囲は「⑦ 腕の角度変更指令」を参照。|
+   |option.simple_poses|(`compound`のみ)順に取る姿勢の`name`のリスト。`simple`の姿勢を指定する。|
+   |option.hold_time|(`compound`のみ)各姿勢を取ってから次の姿勢に移るまでの時間[秒]。`simple`では使用しない(0.0のままでよい)。|
+
+3. シナリオの`gesture`で、`option.command`に姿勢名を書いて動作を確認する(「5.2. 新規シナリオの追加」参照)。
+
+#### ③ 目の画像
+
+1. 左目用と右目用の画像を用意する。
+   - 240x240ピクセルのJPEG画像(`.jpg`)にする。
+   - ファイル名は、左目を`L<名前>.jpg`、右目を`R<名前>.jpg`にする(e.g. `Lwink.jpg`、`Rwink.jpg`)。左右の画像は必ず両方用意する。
+
+2. 2つの画像を`ros2_ws/indy/lcd_control/image`に置き、lcd_controlパッケージをビルドする。  
+   ※画像はビルド時にインストール先(`install/lcd_control/share/lcd_control/image`)へコピーされ、そこから読み込まれる。ビルドしないと新しい画像は表示されない。
+   ```
+   cd $GUARDIAN_ROBOT_PATH/ros2_ws
+   colcon build --packages-select lcd_control
+   ```
+
+3. シナリオの`eye`で、`image`に`L`、`R`を除いたファイル名を書く(e.g. `{"type": "normal", "image": "wink.jpg", "duration": 2}`)。  
+   左右の目に、それぞれ`L<名前>.jpg`、`R<名前>.jpg`が表示される。画像は表示のたびに読み込むため、ビルド後は再起動しなくても使える。
 
 ## 6. トラブル時の対応
 

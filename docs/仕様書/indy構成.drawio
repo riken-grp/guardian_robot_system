@@ -1,0 +1,489 @@
+<mxfile host="65bd71144e">
+    <diagram id="nIB2F_u-wwiTCVlvcxib" name="Page-1">
+        <mxGraphModel dx="1369" dy="854" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="28" edge="1" parent="1" source="2" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="48">
+                    <mxGeometry relative="1" x="-0.309" as="geometry">
+                        <Array as="points"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="57" edge="1" parent="1" source="2" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="14">
+                    <mxGeometry relative="1" x="-0.0263" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="240" y="1090.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;div&gt;Navigation用&lt;/div&gt;LiDARセンサ" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="933" as="geometry"/>
+                </mxCell>
+                <mxCell id="40" edge="1" parent="1" source="3" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="20">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;div&gt;人認識用&lt;/div&gt;LiDARセンサ" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="393" as="geometry"/>
+                </mxCell>
+                <mxCell id="4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;div&gt;Navigation用&lt;/div&gt;&lt;div&gt;Realsenseカメラ&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="1190" as="geometry"/>
+                </mxCell>
+                <mxCell id="45" edge="1" parent="1" source="5" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="24">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;div&gt;画像認識用&lt;/div&gt;&lt;div&gt;Realsenseカメラ&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="258" as="geometry"/>
+                </mxCell>
+                <mxCell id="39" edge="1" parent="1" source="7" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="25">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;div&gt;マイクアレイ&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="523" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="&lt;div&gt;スピーカー&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="1974" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="姿勢制御用&lt;div&gt;モータ(腕)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="1793" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;align=center;" value="&lt;div style=&quot;&quot;&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="1860" width="240" x="1235" y="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-72" edge="1" parent="1" source="SxkWqDJCHjMq1BG2ua7x-71" style="edgeStyle=none;html=1;exitX=0.85;exitY=0;exitDx=0;exitDy=0;entryX=0.85;entryY=1;entryDx=0;entryDy=0;" target="14">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;Navigationノード&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;・移動経路生成&lt;/span&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="420" y="1078" as="geometry"/>
+                </mxCell>
+                <mxCell id="19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="眼球モニタ" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="1578" as="geometry"/>
+                </mxCell>
+                <mxCell id="-bGxpS21OR1uEUNWcK-7-66" edge="1" parent="1" source="25" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="-bGxpS21OR1uEUNWcK-7-68">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="540" y="478" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-78" edge="1" parent="1" source="20" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="rNuH0_hCr0Rmtr2Wf-j7-79">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="700" y="412.83132530120497" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="20" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;human_tracker_nodeノード&lt;/div&gt;&lt;div&gt;・LiDARによる人追跡&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="420" y="388" as="geometry"/>
+                </mxCell>
+                <mxCell id="52" edge="1" parent="1" source="21" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="SxkWqDJCHjMq1BG2ua7x-71">
+                    <mxGeometry relative="1" x="-0.027" as="geometry">
+                        <Array as="points"/>
+                        <mxPoint x="720" y="1458" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;Navigation_MongoDBノード&lt;/div&gt;&lt;div&gt;・DBから座標情報の読込・移動指示&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="70" width="200" x="835" y="1328" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;asr_node・morph_nodeノード(ssl_asr)&lt;/div&gt;&lt;div&gt;・音声認識(文字起こし)・形態素解析&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="200" x="420" y="785.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;recognition系ノード&lt;div&gt;・画像認識&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="420" y="253" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;microphone_array_nodeノード&lt;/div&gt;&lt;div&gt;・マイクアレイの音声取得&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="420" y="518" as="geometry"/>
+                </mxCell>
+                <mxCell id="kq8fr38YtLSwK1BaK46q-67" edge="1" parent="1" source="26" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="kq8fr38YtLSwK1BaK46q-66">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;&lt;font color=&quot;#000000&quot;&gt;arm_moveit_driverノード&lt;/font&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;・腕の経路計画&lt;/span&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="420" y="1663" as="geometry"/>
+                </mxCell>
+                <mxCell id="34" edge="1" parent="1" source="27" style="edgeStyle=none;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="8">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="27" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: rgb(63, 63, 63);&quot;&gt;grp_ttsクラス&lt;/span&gt;&lt;/div&gt;&lt;span style=&quot;background-color: transparent; color: rgb(63, 63, 63);&quot;&gt;・音声合成・再生&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="420" y="1969" as="geometry"/>
+                </mxCell>
+                <mxCell id="37" edge="1" parent="1" source="35" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="35" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;eye_control_nodeノード(lcd_control)&lt;/div&gt;&lt;div&gt;・眼球モニタ制御&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="70" width="200" x="420" y="1563" as="geometry"/>
+                </mxCell>
+                <mxCell id="43" edge="1" parent="1" source="23" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="SxkWqDJCHjMq1BG2ua7x-79">
+                    <mxGeometry relative="1" x="0.2035" as="geometry">
+                        <Array as="points"/>
+                        <mxPoint x="775" y="323" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="44" edge="1" parent="1" source="24" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="SxkWqDJCHjMq1BG2ua7x-84">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1095" y="278" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="55" edge="1" parent="1" source="48" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="14">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="48" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;amclノード&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;・自己位置推定&lt;/span&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="420" y="928" as="geometry"/>
+                </mxCell>
+                <mxCell id="59" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="人・物の&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;認識結果&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;recog/object/tracked&lt;/span&gt;&lt;/div&gt;&lt;div&gt;recog/person/pose/associated&lt;/div&gt;&lt;div&gt;recog/person/face/associated&lt;/div&gt;&lt;div&gt;recog/person/attributes&lt;/div&gt;&lt;div&gt;recog/person/hand_state&lt;/div&gt;&lt;div&gt;recog/person/hand_waving&lt;/div&gt;&lt;div&gt;recog/person/looking_at&lt;/div&gt;&lt;div&gt;recog/person/wheelchair&lt;/div&gt;&lt;div&gt;recog/person/noticed&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="180" width="170" x="643" y="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="60" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;音声認識結果&lt;/div&gt;&lt;div&gt;recog/ssl/asr/analyzed&lt;/div&gt;&lt;div&gt;→ asr_relay_node(ssl_system) → asr/meta_data&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="150" x="635" y="773" as="geometry"/>
+                </mxCell>
+                <mxCell id="64" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="移動指示&lt;div&gt;rover/move_straight&lt;/div&gt;&lt;div&gt;rover/rotate&lt;/div&gt;&lt;div&gt;rover/navigate&lt;/div&gt;&lt;div&gt;rover/stop&lt;/div&gt;&lt;div&gt;rover/set_initialpose&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="90" width="170" x="643" y="1265.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="66" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="ソフトウェア&lt;div&gt;(機能)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="120" x="1180" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-69" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="&lt;div&gt;ローバ&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="1485.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="eCKfvkQ6KmW0DwBUvA41-70" edge="1" parent="1" source="SxkWqDJCHjMq1BG2ua7x-71" style="edgeStyle=none;html=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="eCKfvkQ6KmW0DwBUvA41-69">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-71" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;rover_wrapper_nodeノード&lt;/div&gt;・ローバ制御" vertex="1">
+                    <mxGeometry height="50" width="200" x="420" y="1338" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-74" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;div&gt;MongoDB&lt;/div&gt;&lt;div&gt;(ロボットDB)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="120" x="1335" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-75" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="ハードウェア&lt;br&gt;(出力)" vertex="1">
+                    <mxGeometry height="40" width="120" x="1020" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-77" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="ハードウェア&lt;div&gt;(入力)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="120" x="860" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-79" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;register_db_asr_nodeノード&lt;div&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;・音声認識結果のDB登録&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="830" y="793" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-80" edge="1" parent="1" source="SxkWqDJCHjMq1BG2ua7x-79" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="SxkWqDJCHjMq1BG2ua7x-83">
+                    <mxGeometry relative="1" x="-0.0612" as="geometry">
+                        <Array as="points"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-75" edge="1" parent="1" source="SxkWqDJCHjMq1BG2ua7x-83" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="XUwKhh76pR81lp04UEBS-67">
+                    <mxGeometry relative="1" x="-0.7523" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1540" y="818"/>
+                            <mxPoint x="1540" y="958"/>
+                            <mxPoint x="935" y="958"/>
+                        </Array>
+                        <mxPoint x="1710" y="858" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-83" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;div&gt;physical_topicコレクション&lt;/div&gt;&lt;div&gt;(tBlackBoard)&lt;/div&gt;&lt;div&gt;・観測イベント(人・音声・バンパ等)の管理&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="160" x="1270" y="783" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-91" edge="1" parent="1" source="SxkWqDJCHjMq1BG2ua7x-84" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="SxkWqDJCHjMq1BG2ua7x-86">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-84" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;register_db_recog&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;_nodeノード&lt;/span&gt;&lt;div&gt;&lt;div&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;・画像認識結果のDB登録&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="835" y="253" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-86" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;div&gt;trackingコレクション&lt;/div&gt;&lt;div&gt;(tBlackBoard)&lt;/div&gt;&lt;div&gt;・画像認識情報の管理&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="160" x="1275" y="248" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-87" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="音声認識結果" vertex="1">
+                    <mxGeometry height="20" width="90" x="1085" y="788" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-90" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;div&gt;scenariosコレクション&lt;/div&gt;&lt;div&gt;(demo_configs)&lt;/div&gt;&lt;div&gt;・ランダムに実行するシナリオの定義&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="90" width="160" x="1275" y="1023" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-92" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="人・物の&lt;div&gt;認識結果&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="80" x="1095" y="238" as="geometry"/>
+                </mxCell>
+                <mxCell id="SxkWqDJCHjMq1BG2ua7x-94" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="自己位置情報" vertex="1">
+                    <mxGeometry height="20" width="140" x="520" y="1018" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-84" edge="1" parent="1" source="AebyIthbwyncLhdK6VaD-66" style="edgeStyle=none;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="21">
+                    <mxGeometry relative="1" x="0.1617" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1180" y="1363"/>
+                        </Array>
+                        <mxPoint x="1190" y="1378" as="sourcePoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-66" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;div&gt;Actionsコレクション&lt;/div&gt;&lt;div&gt;(tBlackBoard)&lt;/div&gt;&lt;div&gt;・実行するアクション(移動、眼の画像、姿勢、発話)の管理&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="90" width="160" x="1275" y="1318" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-69" edge="1" parent="1" source="AebyIthbwyncLhdK6VaD-67" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;startArrow=classic;startFill=1;endArrow=none;endFill=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="AebyIthbwyncLhdK6VaD-66">
+                    <mxGeometry relative="1" x="0.3175" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1180" y="1598"/>
+                            <mxPoint x="1180" y="1363"/>
+                        </Array>
+                        <mxPoint x="1190" y="1208" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-70" edge="1" parent="1" source="AebyIthbwyncLhdK6VaD-67" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="35">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-67" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;eye_from_MongoDBノード&lt;/div&gt;&lt;div&gt;・DBから表示画像の読込・画像表示指示&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="70" width="200" x="835" y="1563" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-71" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="表示画像&lt;div&gt;(定期取得)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="80" x="1065" y="1558" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-72" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="画像表示指示&lt;div&gt;eye_display/left/target_file&lt;/div&gt;&lt;div&gt;eye_display/right/target_file&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="170" x="643" y="1538" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-77" edge="1" parent="1" source="AebyIthbwyncLhdK6VaD-73" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="26">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="kq8fr38YtLSwK1BaK46q-70" edge="1" parent="1" source="AebyIthbwyncLhdK6VaD-73" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="kq8fr38YtLSwK1BaK46q-69">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="935" y="1903"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-73" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;gesture_modes_from_MongoDBノード&lt;/div&gt;&lt;div&gt;・DBから姿勢情報の読込・モータ制御指示&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="200" x="835" y="1648" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-74" edge="1" parent="1" source="AebyIthbwyncLhdK6VaD-73" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;startArrow=classic;startFill=1;endArrow=none;endFill=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="AebyIthbwyncLhdK6VaD-66">
+                    <mxGeometry relative="1" x="0.2612" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1180" y="1688"/>
+                            <mxPoint x="1180" y="1363"/>
+                        </Array>
+                        <mxPoint x="1075" y="1466" as="sourcePoint"/>
+                        <mxPoint x="1190" y="1178" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-78" edge="1" parent="1" source="AebyIthbwyncLhdK6VaD-75" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="27">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-75" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;TTS_say_from_MongoDBノード&lt;/div&gt;&lt;div&gt;・DBから発話内容の読込・発話指示&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="70" width="200" x="835" y="1959" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-76" edge="1" parent="1" source="AebyIthbwyncLhdK6VaD-75" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;startArrow=classic;startFill=1;endArrow=none;endFill=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="AebyIthbwyncLhdK6VaD-66">
+                    <mxGeometry relative="1" x="0.552" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1180" y="1994"/>
+                            <mxPoint x="1180" y="1475"/>
+                            <mxPoint x="1180" y="1363"/>
+                        </Array>
+                        <mxPoint x="1225" y="1475" as="sourcePoint"/>
+                        <mxPoint x="1190" y="1158" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-79" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="モータ(腕)経路作成指示&lt;div&gt;right_arm/goal_joints&lt;/div&gt;&lt;div&gt;left_arm/goal_joints&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="170" x="643" y="1633" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-82" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="発話指示" vertex="1">
+                    <mxGeometry height="20" width="80" x="688" y="1969" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-83" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="姿勢情報&lt;div&gt;(定期取得)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="80" x="1065" y="1648" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-85" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="座標情報&lt;div&gt;(定期取得)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="90" x="1060" y="1320.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-88" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="発話内容&lt;div&gt;（定期取得）&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="80" x="1065" y="1959" as="geometry"/>
+                </mxCell>
+                <mxCell id="AebyIthbwyncLhdK6VaD-90" edge="1" parent="1" source="XUwKhh76pR81lp04UEBS-67" style="edgeStyle=none;html=1;startArrow=classic;startFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="SxkWqDJCHjMq1BG2ua7x-90">
+                    <mxGeometry relative="1" x="0.0083" as="geometry">
+                        <Array as="points"/>
+                        <mxPoint x="1034.9999999999995" y="1143" as="sourcePoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-70" edge="1" parent="1" source="XUwKhh76pR81lp04UEBS-67" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="XUwKhh76pR81lp04UEBS-68">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-67" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=middle;" value="&lt;div&gt;シナリオマネージャ(rism2)&lt;/div&gt;&lt;div&gt;・観測情報、シナリオ情報を元に&lt;/div&gt;&lt;div&gt;実行シナリオを決定&lt;/div&gt;&lt;div&gt;・実行シナリオの各アクションの&lt;/div&gt;&lt;div&gt;DB登録を指示&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="120" width="200" x="835" y="1008" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-69" edge="1" parent="1" source="XUwKhh76pR81lp04UEBS-68" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="AebyIthbwyncLhdK6VaD-66">
+                    <mxGeometry relative="1" x="0.4978" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1355" y="1268"/>
+                            <mxPoint x="1355" y="1308"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-68" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ActionManager系クラス(pyindy)&lt;/div&gt;&lt;div&gt;・各種アクション(移動、眼の画像、姿勢、発話)のDB登録&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="835" y="1243" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-73" edge="1" parent="1" source="XUwKhh76pR81lp04UEBS-72" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="XUwKhh76pR81lp04UEBS-67">
+                    <mxGeometry relative="1" x="0.1162" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1180" y="1185"/>
+                            <mxPoint x="1180" y="1068"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-72" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;div&gt;interruption_subscenariosコレクション&lt;/div&gt;&lt;div&gt;(demo_configs)&lt;/div&gt;&lt;div&gt;・観測情報をトリガーとして優先的に実行されるシナリオの定義&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="100" width="160" x="1275" y="1135" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-76" edge="1" parent="1" source="XUwKhh76pR81lp04UEBS-74" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="XUwKhh76pR81lp04UEBS-67">
+                    <mxGeometry relative="1" x="-0.2289" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1540" y="683"/>
+                            <mxPoint x="1540" y="958"/>
+                            <mxPoint x="935" y="958"/>
+                        </Array>
+                        <mxPoint x="1620" y="908" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-74" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;div&gt;cyber_topicコレクション&lt;/div&gt;&lt;div&gt;(tBlackBoard)&lt;/div&gt;&lt;div&gt;・環境情報の管理&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="160" x="1270" y="653" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-78" edge="1" parent="1" source="XUwKhh76pR81lp04UEBS-77" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="XUwKhh76pR81lp04UEBS-74">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-77" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;register_db_weather_nodeノード&lt;div&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;・OpenWeatherMapライブラリから取得した天気情報のDB登録&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="70" width="200" x="830" y="648" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-79" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="天気情報" vertex="1">
+                    <mxGeometry height="30" width="80" x="1090" y="653" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-80" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="シナリオ情報" vertex="1">
+                    <mxGeometry height="20" width="100" x="1085" y="1038" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-82" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="観測情報" vertex="1">
+                    <mxGeometry height="20" width="80" x="1095" y="928" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-88" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="各種アクション" vertex="1">
+                    <mxGeometry height="20" width="100" x="1055" y="1235.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="XUwKhh76pR81lp04UEBS-89" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="各種アクション&lt;div&gt;DB登録指示&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="100" x="940" y="1171" as="geometry"/>
+                </mxCell>
+                <mxCell id="-bGxpS21OR1uEUNWcK-7-69" edge="1" parent="1" source="-bGxpS21OR1uEUNWcK-7-68" style="edgeStyle=none;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="23">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="-bGxpS21OR1uEUNWcK-7-68" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;音源定位・音源分離系ノード&lt;/div&gt;&lt;div&gt;(localizer_node、separator_node、speaker_id_nodeなど)&lt;/div&gt;&lt;div&gt;・話者ごとの音声区間の切り出し&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="100" width="200" x="420" y="648" as="geometry"/>
+                </mxCell>
+                <mxCell id="kq8fr38YtLSwK1BaK46q-68" edge="1" parent="1" source="kq8fr38YtLSwK1BaK46q-66" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="9">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="kq8fr38YtLSwK1BaK46q-66" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;&lt;font color=&quot;#000000&quot;&gt;arm_motor_control_nodeノード&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;・腕のモータ制御&lt;/span&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="420" y="1788" as="geometry"/>
+                </mxCell>
+                <mxCell id="kq8fr38YtLSwK1BaK46q-73" edge="1" parent="1" source="kq8fr38YtLSwK1BaK46q-69" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="kq8fr38YtLSwK1BaK46q-72">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="kq8fr38YtLSwK1BaK46q-69" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;motor_control_nodeノード&lt;/div&gt;&lt;div&gt;・首・腰のモータ制御&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="420" y="1878" as="geometry"/>
+                </mxCell>
+                <mxCell id="kq8fr38YtLSwK1BaK46q-72" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="&lt;div&gt;姿勢制御用モータ(首・腰)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="1883" as="geometry"/>
+                </mxCell>
+                <mxCell id="eCKfvkQ6KmW0DwBUvA41-68" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;div&gt;バンパセンサ&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="120" x="180" y="1350.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="eCKfvkQ6KmW0DwBUvA41-71" edge="1" parent="1" source="eCKfvkQ6KmW0DwBUvA41-69" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="SxkWqDJCHjMq1BG2ua7x-69">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-71" edge="1" parent="1" source="eCKfvkQ6KmW0DwBUvA41-69" style="edgeStyle=none;html=1;exitX=0;exitY=0.2857;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;startArrow=classic;startFill=1;" target="eCKfvkQ6KmW0DwBUvA41-68">
+                    <mxGeometry relative="1" x="-0.0128" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="320" y="1490.5"/>
+                            <mxPoint x="320" y="1370.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-76" edge="1" parent="1" source="eCKfvkQ6KmW0DwBUvA41-69" style="edgeStyle=none;html=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="SxkWqDJCHjMq1BG2ua7x-71">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eCKfvkQ6KmW0DwBUvA41-69" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;amr_ros_driverノード&lt;/div&gt;・ローバ制御&lt;div&gt;・バンパ制御&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="70" width="200" x="420" y="1470.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="46FMDelcMwVgO7rXj8I8-68" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;マルチチャンネル音声&lt;/div&gt;&lt;div&gt;audio/multichannel&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="140" x="540" y="598" as="geometry"/>
+                </mxCell>
+                <mxCell id="46FMDelcMwVgO7rXj8I8-69" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;話者ごとの音声区間&lt;/div&gt;&lt;div&gt;recog/ssl/identified_speech_segments&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="34" width="250" x="270" y="748" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-72" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;ローバ、バンパ制御指示&lt;/div&gt;&lt;div&gt;rover/bumper_clear&lt;/div&gt;&lt;div&gt;rover/motor_release&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="170" x="570" y="1402" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-73" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;モータ(首・腰)制御指示&lt;/div&gt;&lt;div&gt;motor_control/control_position&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="170" x="643" y="1838" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-74" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="モータ(腕)制御指示&lt;div&gt;joint_trajectory&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="170" x="510" y="1736" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-77" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="バンパ状態&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;rover/bumper&lt;/span&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="95" x="475" y="1417" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-79" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;Windows PC&lt;/div&gt;&lt;div&gt;(AudioTracker。&lt;/div&gt;&lt;div&gt;mic2sockを使う構成のみ)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="50" width="200" x="835" y="388" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-82" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;&lt;font color=&quot;#000000&quot;&gt;LiDARスキャン情報&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); background-color: transparent;&quot;&gt;scan&lt;/span&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="140" x="290" y="370" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-83" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;LiDARスキャン情報&lt;/div&gt;&lt;div&gt;rover/scan(2台を統合)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="140" x="290" y="910" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-84" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;LiDARスキャン情報&lt;/div&gt;&lt;div&gt;rover/scan(2台を統合)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="140" x="290" y="1035" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-85" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;深度画像(&amp;lt;ロボット名&amp;gt;_camera_td/)&lt;/div&gt;&lt;div&gt;depth/image_rect_raw&lt;/div&gt;&lt;div&gt;depth/camera_info&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="62" width="215" x="205" y="1124" as="geometry"/>
+                </mxCell>
+                <mxCell id="rNuH0_hCr0Rmtr2Wf-j7-86" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;カラー・深度画像(&amp;lt;ロボット名&amp;gt;_camera/)&lt;/div&gt;&lt;div&gt;color/image_raw/compressed&lt;/div&gt;&lt;div&gt;aligned_depth_to_color/image_raw/compressedDepth&lt;/div&gt;&lt;div&gt;color/camera_info&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="300" x="210" y="168" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-note-win" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;" value="&lt;div&gt;※mic2sockとWindows PC(AudioTracker)を使う構成では、human_trackerパッケージのros_audio_tracker_nodeと、asrパッケージのasr_node、asr_metaで音声認識を行う(この図では省略)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="110" width="200" x="835" y="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-velfilter" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;div&gt;ROS2&lt;/div&gt;&lt;div&gt;vel_filter_nodeノード&lt;/div&gt;&lt;div&gt;・障害物回避(速度の制限)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="70" width="140" x="420" y="1190" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-e-rs-vf" edge="1" parent="1" source="4" style="exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;edgeStyle=none;html=1;" target="fix-velfilter">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-e-nav-vf" edge="1" parent="1" source="14" style="edgeStyle=none;html=1;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.43;entryY=0;entryDx=0;entryDy=0;" target="fix-velfilter">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-e-rw-vf" edge="1" parent="1" source="SxkWqDJCHjMq1BG2ua7x-71" style="edgeStyle=none;html=1;exitX=0.3;exitY=0;exitDx=0;exitDy=0;entryX=0.43;entryY=1;entryDx=0;entryDy=0;" target="fix-velfilter">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-e-vf-amr" edge="1" parent="1" source="fix-velfilter" style="edgeStyle=none;html=1;exitX=0;exitY=0.7143;exitDx=0;exitDy=0;entryX=0;entryY=0.7071;entryDx=0;entryDy=0;" target="eCKfvkQ6KmW0DwBUvA41-69">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="405" y="1240"/>
+                            <mxPoint x="405" y="1520"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="fix-l-nav-vf" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;速度指令&lt;/div&gt;&lt;div&gt;rover/cmd_vel&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="95" x="488" y="1140" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-l-rw-vf" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;速度指令&lt;/div&gt;&lt;div&gt;rover/cmd_vel&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="95" x="488" y="1275" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-l-rw-nav" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;移動目標&lt;/div&gt;&lt;div&gt;navigate_to_pose(action)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="40" width="165" x="595" y="1165" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-l-vf-amr" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" value="&lt;div&gt;制限後の速度指令&lt;/div&gt;&lt;div&gt;rover/cmd_vel_filtered&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="45" width="105" x="300" y="1285" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-e-recog-phys" edge="1" parent="1" source="SxkWqDJCHjMq1BG2ua7x-84" style="edgeStyle=none;html=1;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="SxkWqDJCHjMq1BG2ua7x-83">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1240" y="293"/>
+                            <mxPoint x="1240" y="803"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="fix-l-recog-phys" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="&lt;div&gt;人の観測イベント&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="85" x="1150" y="540" as="geometry"/>
+                </mxCell>
+                <mxCell id="fix-e-lidar-ssl" edge="1" parent="1" source="3" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" target="-bGxpS21OR1uEUNWcK-7-68">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="240" y="450"/>
+                            <mxPoint x="330" y="450"/>
+                            <mxPoint x="330" y="678"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
