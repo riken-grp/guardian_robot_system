@@ -23,10 +23,11 @@
                     v
               recog/ssl/speech_segments (SpeechSegment)
                     |
-  recog/persons     |
-  (※現状、発行元なし)
-        |           |
-        v           v
+  recog/person/       |
+  pose/associated     |
+  (association_node)  |
+        |             |
+        v             v
         [speaker_id_node]
               |
               v
@@ -46,7 +47,14 @@
         [morph_node]  (Janome 形態素解析)
               |
               v
-        recog/ssl/asr/analyzed (StringStamped JSON, result + morph) --> [register_db_asr_node] (db_management) --> physical_topic "asr"
+        recog/ssl/asr/analyzed (StringStamped JSON, result + morph)
+              |
+              v
+        [asr_relay_node]  (robot-side, asr/meta_data 形式に変換)
+              |
+              v
+        asr/meta_data (StringStamped JSON, sep_port 9999) --> [register_db_asr_node] (db_management) --> physical_topic "asr"
+                                                          --> memory, llm_responder, robot の watchdog
 ```
 
 ## パッケージ構成
@@ -57,7 +65,7 @@
 | `lidar_person_tracker` | ament_python | LiDAR人物検出・追跡（背景差分付き） |
 | `sound_source_localizer` | ament_python | SRP-PHATによる音源方向推定 |
 | `audio_source_separator` | ament_python | DAS分離 + VAD + 発話セグメント出力 + 話者ID統合 + モニタ |
-| `ssl_asr` | ament_python | Whisper音声認識（サーバ側GPU）+ 形態素解析 |
+| `ssl_asr` | ament_python | Whisper音声認識（サーバ側GPU）+ 形態素解析 + asr/meta_data 形式への変換（ロボット側） |
 | `ssl_bringup` | ament_cmake | Launch / Config / シミュレーション |
 
 ## トピック名規約
@@ -257,13 +265,11 @@ ros2 topic echo /$ROBOT_NAME/recog/ssl/speaker_face_segments --field face_locati
 
 ### audio_source_separator / speaker_id_node
 
-SpeechSegmentの方位角・距離を、`recog/persons`で受信したPersonの`body_location_sensor`座標と照合し、
+SpeechSegmentの方位角・距離を、`recog/person/pose/associated`（scene_understandingの`association_node`の出力）で受信したPersonの`body_location_sensor`座標と照合し、
 視覚追跡由来の`person_id`（`instance_id`）で上書きする。マッチしない場合は元のperson_idを維持する。
 
-> **注意**: 現状、本リポジトリ内に`recog/persons`を発行するノードは無い（scene_understandingの`association_node`の出力は`recog/person/pose/associated`）。そのため、そのままではperson_idの上書きは行われず、元のperson_idのまま`recog/ssl/identified_speech_segments`に出力される。
-
 - **Subscribe**:
-  - `in_persons` → `recog/persons` (`recognition_msgs/Persons`) — 現状、発行元なし（上記注意参照）
+  - `in_persons` → `recog/person/pose/associated` (`recognition_msgs/Persons`)
   - `in_speech_segments` → `recog/ssl/speech_segments` (`ssl_msgs/SpeechSegment`)
 - **Publish**: `out_speech_segments` → `recog/ssl/identified_speech_segments` (`ssl_msgs/SpeechSegment`)
 - **アルゴリズム**: SpeechSegmentの極座標(azimuth, distance; マイクアレイ座標系)と各Personの`body_location_sensor`（カメラ座標系）を、tf2 で共通座標系 `base_frame` に変換し、そのXY平面（床面）上のユークリッド距離で最近傍マッチング。座標系は各メッセージの `header.frame_id` を使い、空の場合は `speech_frame` / `persons_frame` を使う。Personsの座標系が決まらない場合やTFが取得できない場合は、照合せず元のperson_idのまま出力する。
@@ -281,7 +287,7 @@ Whisper（faster-whisper）による音声認識ノード。サーバ側GPUで�
 - **Subscribe**: `in_speech_segments` → `recog/ssl/identified_speech_segments` (`ssl_msgs/SpeechSegment`)
 - **Publish**: `out_result` → `recog/ssl/asr/result` (`common_msgs/StringStamped`)
 - **出力形式**: StringStamped.data にJSON文字列を格納（person_id, text, confidence, language, language_probability, duration, azimuth, distance, location, location_frame, speech_start_ns, speech_end_ns）
-  - 話者 (`person_id`) と位置が付いた認識結果（kad の `asr/meta_data` に相当）。`morph_node` が形態素解析を付けた `recog/ssl/asr/analyzed` を、`db_management` の `register_db_asr_node` が physical_topic の `asr` / `asr_from_outside` に登録する
+  - 話者 (`person_id`) と位置が付いた認識結果（kad の `asr/meta_data` に相当）。`morph_node` が形態素解析を付けた `recog/ssl/asr/analyzed` を `asr_relay_node` が `asr/meta_data` の形式にし、`db_management` の `register_db_asr_node` が physical_topic の `asr` / `asr_from_outside` に登録する
   - `confidence`: 残したセグメントの信頼度 (0–1)。`word_timestamps` が true なら単語確率の平均（kad/asr と同じ）、false なら `exp(avg_logprob)`
   - `location`: 話者位置 [x 前方, y 左, z] (m)。tf2 で `base_frame` に変換できればその座標系、できなければマイクアレイ座標系。どちらかは `location_frame`（と header.frame_id）に入る
 - **リサンプリング**: SpeechSegmentのサンプルレートが16kHz以外の場合は `scipy.signal.resample_poly` で16kHzに変換する。変換できない場合（scipyが無い、不正なレート）はそのセグメントを破棄する。
@@ -319,6 +325,25 @@ asr_node の認識結果に Janome による形態素解析 (`morph`) を付け�
   - `surface`（表層形）、`base_form`（原形、例: 行き → 行く）、`reading`（読み、ひらがな。辞書に無い語は表層形）、
     `pos`（品詞、IPADIC 体系、例: `名詞,一般`）、`span`（品詞の大分類が同じ形態素が続く所をつなげた区切り。これだけ長さが違う）
 - Janome（`pip install janome`、辞書同梱）が無い場合は `morph` を付けずにそのまま流す
+
+### ssl_asr / asr_relay_node
+
+morph_node の結果を、`asr/meta_data`（`asr` パッケージの `asr_meta` の出力）と同じ項目を持つ形に変換して配信するノード。
+`asr/meta_data` を読むノード（db_management、memory、llm_responder、robot の watchdog）に ssl_asr の認識結果を届ける。ロボット側の ssl_system.launch.py で起動する。
+
+- **Subscribe**: `in_analyzed` → `recog/ssl/asr/analyzed` (`common_msgs/StringStamped`)
+- **Publish**: `out_meta_data` → `asr/meta_data` (`common_msgs/StringStamped`)。header は入力のものをそのまま使う
+- **出力形式**: 入力の JSON に次の項目を足したもの（入力の項目も残す。`duration` だけは ms に置き換える）
+  - `words` = `text`、`scores` = `confidence`（数値を JSON にした文字列）、`instance_id` = `human_id` = `person_id`、`person_name` = `""`
+  - `x`, `y`, `z`: `location` を mm にした値（x 前方, y 左）。`location` が無ければ `azimuth` と `distance` から求める
+  - `timestamp_sec`, `timestamp_msec`: `speech_start_ns` から求めた発話の開始時刻。`recog_time`: header の時刻（秒）。`duration`: ms
+  - `juman_words`, `juman_genkei`, `juman_yomi`, `juman_pos`, `juman_span`: `morph` の `surface`, `base_form`, `reading`, `pos`, `span`（品詞は IPADIC 体系で、Juman++ とは書き方が違う）
+  - 固定値: `sep_port` = パラメータ `sep_port`、`vad` = 1、`power` = -1、`sep_id` = -1、`class_id` = 0、`num_frame` = -1、`is_facing` = false、`should_response` = true、`asr_model` = `"ssl_asr"`
+- `text` が空の結果は配信しない
+
+主要パラメータ:
+- `sep_port` (9999): 出力の `sep_port`。db_management の `register_db_asr_node` は、この値の `asr/meta_data` を ssl_asr の結果として登録する（`location` などの ssl_asr の項目で正規化する）。
+  手持ちマイク（llm_responder の `adintool_ports`）や `asr` パッケージのポート（5562〜5568）と重ならない値にする
 
 ### audio_source_separator / monitor_node
 
@@ -383,7 +408,8 @@ source install/setup.bash
 
 ### ロボット側（ssl_system.launch.py）
 
-tracker_node, localizer_node, camera_person_adapter_node（実機のみ）, separator_node, speaker_id_node を起動する。
+tracker_node, localizer_node, camera_person_adapter_node（実機のみ）, separator_node, speaker_id_node, speaker_face_node（実機のみ）, asr_relay_node を起動する。
+ロボット搭載マシンでは、起動スクリプト `modules/module_launch/available/05_indyXe_ssl_system.sh` で起動する。
 separator_node の人物入力を LiDAR だけに戻すときは、`ssl_system.launch.py` の separator_node_real の remap を
 `recog/ssl/tracked_persons` にする。
 

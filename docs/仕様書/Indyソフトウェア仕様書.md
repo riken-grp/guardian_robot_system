@@ -21,6 +21,7 @@
 |03_indyXe_slam_toolbox|ナビゲーション機能起動|rover_tools|rover_slam.launch.py|○|
 |04_indyXe_robot_base|以下の機器を起動<br>・眼球モニタ<br>・腕用モータ<br>・首用モータ|rover_tools|robot_base.launch.py|○|
 |05_indyXe_microphone_array|マイク音声取得<br>※10_indyXe_mic2sock_16chとは同時に起動できない。どちらか一方のみ使用すること。|microphone_array|microphone_array.launch.py|○|
+|05_indyXe_ssl_system|話者ごとの発話区間の切り出し(音源定位・音源分離・話者ID付与)<br>サーバの50_grsrv_ros_asr(音声認識)の入力を作る。<br>音声認識の結果をasr/meta_dataの形式に変換して配信する(asr_relay_node)。05_indyXe_microphone_arrayの音声を使うため、10_indyXe_mic2sock_16chを使う場合は不要。|ssl_bringup|ssl_system.launch.py|○|
 |10_indyXe_mic2sock_16ch|マイク・スピーカーによるリアルタイム音声通信(mic2sock)<br>※05_indyXe_microphone_arrayとは同時に起動できない。どちらか一方のみ使用すること。|-|-|任意|
 |10_indyXe_robot_sense|以下の機器を起動<br>・胸用LiDAR<br>・頭部用RealSense|rover_tools|robot_sense.launch.py|○|
 |10_indyXe_send_audio_server|スピーカー出力音声の配信(pa_send_audio_server)<br>終了した場合は自動で再起動する。|-|pa_send_audio_server.sh|任意|

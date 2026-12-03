@@ -55,7 +55,6 @@ def generate_launch_description():
                 parameters=[{"mongo_uri": mongo_uri, "mongo_port": mongo_port}],
                 remappings=[
                     ("in_asr_topic", "asr/meta_data"),
-                    ("in_ssl_asr_topic", "recog/ssl/asr/analyzed"),
                     ("in_filtered_vap_topic", "asr/vap"),
                 ],
                 on_exit=Shutdown(),

@@ -216,6 +216,8 @@ class LlmMicWatchdogNode(Node):
 
     def asr_callback(self, msg):
         d = json.loads(msg.data)
+        if "sep_port" not in d:
+            return
         if d["sep_port"] in self.adintool_ports:
             self.get_logger().info(
                 f"Mic ASR [{d['sep_port']}]: `{d['words']}`"

@@ -250,7 +250,7 @@ class TopicDBManager:
 
     @staticmethod
     def normalize_ssl_asr(d):
-        """ssl_asr の recog/ssl/asr/analyzed (JSON を読んだ dict) を正規化する．
+        """ssl_asr の結果 (recog/ssl/asr/analyzed の項目を持つ dict) を正規化する．
 
         location: [x 前方, y 左, z] (location_frame，通常はロボットの base frame)．
         morph (あれば): ssl_asr morph_node の形態素解析結果．そのまま登録する．
@@ -287,7 +287,7 @@ class TopicDBManager:
         self.insert_asr(q, vap_status=vap_status, priority=priority)
 
     def update_ssl_asr(self, asr, vap_status=False, priority=100):
-        """ssl_asr (recog/ssl/asr/analyzed) の結果を登録する．"""
+        """ssl_asr の結果 (asr_relay_node が asr/meta_data に変換したもの) を登録する．"""
         q = self.normalize_ssl_asr(json.loads(asr.data))
         self.insert_asr(q, vap_status=vap_status, priority=priority)
 

@@ -95,3 +95,16 @@ def test_empty_text_is_not_registered(m):
     m.update_ssl_asr(msg(ssl([1.0, 0.0, 0.0], text="  ")))
     m.update_asr(msg(kad(0.0, 1.0, words="")))
     assert m.physical_db.docs == []
+
+
+def test_ssl_relay_output_uses_ssl_fields(m):
+    # asr_relay_node が足した asr/meta_data の項目 (x 前方 [mm] など) があっても ssl の項目で正規化する
+    d = ssl([1.0, 0.1, 0.0])
+    d.update({"words": "こんにちは", "scores": "0.8", "sep_port": 9999,
+              "x": 1000, "y": 100, "z": 0, "instance_id": 7, "human_id": 7})
+    m.update_ssl_asr(msg(d))
+    (e,) = m.physical_db.docs
+    assert e["event"] == "asr"
+    c = e["contents"]
+    assert (c["source"], c["text"], c["instance_id"]) == ("ssl", "こんにちは", 7)
+    assert c["angle"] == pytest.approx(5.71, abs=0.01)

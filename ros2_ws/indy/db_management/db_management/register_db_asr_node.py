@@ -14,6 +14,7 @@ from .dbmanager import TopicDBManager
 # ASR source port classification (kad/asr)
 WHISPER_HT_PORTS = list(range(5562, 5568))   # Whisper + Human Tracker (5562-5567)
 WHISPER_NAIVE_PORT = 5568                      # Whisper + standard microphone
+SSL_RELAY_PORT = 9999                          # ssl_asr (asr_relay_node が asr/meta_data に変換したもの)
 
 # このソースが黙っているとみなすまでの時間 [s]
 WHISPER_HT_TIMEOUT = 60.0
@@ -23,9 +24,9 @@ WHISPER_NAIVE_TIMEOUT = 30.0
 class RegisterDBASRNode(MongoDBNode):
     """ASR の結果を physical_topic に登録する．
 
-    ソースは互いに独立に扱う:
-      - ssl_asr (in_ssl_asr_topic): 話者 (person_id = instance_id) 付き．常に登録する
-      - kad/asr (in_asr_topic): sep_port で Human Tracker / 通常マイク / その他を区別し，
+    in_asr_topic (asr/meta_data) の結果を sep_port でソースに分けて扱う:
+      - ssl_asr (SSL_RELAY_PORT): 話者 (person_id = instance_id) 付き．常に登録する
+      - kad/asr: Human Tracker / 通常マイク / その他を区別し，
         通常マイクとその他は Human Tracker が応答していない間だけ登録する
 
     ignore_non_looking のときは，話者が分かる結果 (ssl と Human Tracker) は
@@ -44,12 +45,6 @@ class RegisterDBASRNode(MongoDBNode):
             StringStamped,
             "in_asr_topic",
             self.callback_asr,
-            qos_profile=qos.qos_profile_system_default,
-        )
-        self.sub_ssl = self.create_subscription(
-            StringStamped,
-            "in_ssl_asr_topic",
-            self.callback_ssl_asr,
             qos_profile=qos.qos_profile_system_default,
         )
         self.sub_vap = self.create_subscription(
@@ -78,16 +73,14 @@ class RegisterDBASRNode(MongoDBNode):
         )
         return ret is not None
 
-    def callback_ssl_asr(self, asr):
-        self.get_logger().debug(f"ssl asr: {asr.data}")
-        d = json.loads(asr.data)
-        if self.is_accepted_speaker(int(d.get("person_id", -1))):
-            self.dbmanager.update_ssl_asr(asr, vap_status=self.vap_status)
-
     def callback_asr(self, asr):
         self.get_logger().debug(f"asr: {asr.data}")
         d = json.loads(asr.data)
         port = int(d["sep_port"])
+        if port == SSL_RELAY_PORT:
+            if self.is_accepted_speaker(int(d.get("person_id", -1))):
+                self.dbmanager.update_ssl_asr(asr, vap_status=self.vap_status)
+            return
         ht_silent = self._silent(self.last_ht, WHISPER_HT_TIMEOUT)
         naive_silent = self._silent(self.last_naive, WHISPER_NAIVE_TIMEOUT)
         if port in WHISPER_HT_PORTS:

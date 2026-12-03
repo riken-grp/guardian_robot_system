@@ -161,6 +161,7 @@ fi
 |03_indyXe_slam_toolbox.sh|rover_slam.launch.py|ナビゲーション機能を起動する。<br>・localization_launch.py（自己位置推定機能）<br>・navigation_launch.py（ナビゲーション機能）|
 |04_indyXe_robot_base.sh|robot_base.launch.py|眼と腕、首の関節の制御機能を起動する。<br>・eye_control.launch.py（眼球モニタの制御機能）<br>・arm_bringup.launch.py（腕用モータの制御機能）<br>・motor_control.launch.py（首用モータの制御機能）|
 |05_indyXe_microphone_array.sh|microphone_array.launch.py|マイクの音声取得ノードを起動する。<br>ALSAの入力デバイスは環境変数（MIC_ARRAY_DEVICE）から取得する（未設定の場合は plughw:CARD=RASPZX16ch,DEV=0）。<br>※10_indyXe_mic2sock_16ch.shとは同時に起動できない（どちらか一方のみenableに入れる）。|
+|05_indyXe_ssl_system.sh|ssl_system.launch.py|マイクの音声（05_indyXe_microphone_array.sh）と胸元のLiDARから、話者ごとの発話区間を切り出す機能を起動する。<br>・音源定位、人追跡、カメラの人物との統合、音源分離、話者ID付与<br>出力（recog/ssl/identified_speech_segments）は、サーバの50_grsrv_ros_asr.sh（音声認識）が使う。<br>サーバの音声認識の結果（recog/ssl/asr/analyzed）を asr/meta_data の形式に変換して配信する（asr_relay_node）。<br>※10_indyXe_mic2sock_16ch.shを使う構成では使用しない。|
 |10_indyXe_mic2sock_16ch.sh|-|マイクとスピーカーを用いて音声を送受信するRust製のリアルタイム音声通信プロジェクトを実行する。<br>※05_indyXe_microphone_array.shとは同時に起動できない（どちらか一方のみenableに入れる）。|
 |10_indyXe_robot_sense.sh|robot_sense.launch.py|頭部、胸付近の機器を起動する。<br>・lidar_ht_launch.py（胸元のLiDAR）<br>・rs_camera_recog_launch.py（頭部のRealSense）|
 |10_indyXe_send_audio_server.sh|pa_send_audio_server.sh|pa_send_audio_serverを起動し監視する。<br>終了した場合は、再起動する。|

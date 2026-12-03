@@ -154,7 +154,7 @@ def generate_launch_description():
         namespace=ROBOT_NAME,
         parameters=[speaker_id_params_file],
         remappings=[
-            ('in_persons', 'recog/persons'),
+            ('in_persons', 'recog/person/pose/associated'),
             ('in_speech_segments', 'recog/ssl/speech_segments'),
             ('out_speech_segments', 'recog/ssl/identified_speech_segments'),
         ],
@@ -180,6 +180,22 @@ def generate_launch_description():
         condition=UnlessCondition(LaunchConfiguration('sim')),
     )
 
+    # ---- asr_relay_node ----
+    # ssl_asr results (recog/ssl/asr/analyzed, from the server) republished
+    # in the asr/meta_data format (sep_port 9999).
+    asr_relay_node = Node(
+        package='ssl_asr',
+        executable='asr_relay_node',
+        name='asr_relay_node',
+        namespace=ROBOT_NAME,
+        parameters=[{'sep_port': 9999}],
+        remappings=[
+            ('in_analyzed', 'recog/ssl/asr/analyzed'),
+            ('out_meta_data', 'asr/meta_data'),
+        ],
+        output='screen',
+    )
+
     return LaunchDescription([
         sim_arg,
         tracker_node_real,
@@ -191,4 +207,5 @@ def generate_launch_description():
         separator_node_sim,
         speaker_id_node,
         speaker_face_node,
+        asr_relay_node,
     ])
