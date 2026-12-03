@@ -1,0 +1,7 @@
+# 環境ごとに作成した地図は管理しない。既定の地図(grp_space、grp_keepout)だけを管理する
+*
+!.gitignore
+!grp_space.yaml
+!grp_space.pgm
+!grp_keepout.yaml
+!grp_keepout.pgm

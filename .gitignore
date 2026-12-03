@@ -26,6 +26,11 @@ setup/mongo_docker/deploy/
 modules/scenario_manager/rism2/deploy/
 modules/scenario_manager/rism2/.venv/
 
+# 各モジュールの依存パッケージ（npm install、uv sync、pip install で作成される）
+node_modules/
+.venv/
+*.egg-info/
+
 # 一般的なもの
 *.log
 nohup.out

@@ -1,0 +1,21 @@
+# 環境ごとに追加した画像は管理しない。既定の画像だけを管理する
+*
+!.gitignore
+!Llisten.jpg
+!Llisten2.jpg
+!Lneutral1.jpg
+!Lneutral2.jpg
+!Lneutral3.jpg
+!Lsad.jpg
+!Lsmile.jpg
+!Lthinking.jpg
+!Lthinking2.jpg
+!Rlisten.jpg
+!Rlisten2.jpg
+!Rneutral1.jpg
+!Rneutral2.jpg
+!Rneutral3.jpg
+!Rsad.jpg
+!Rsmile.jpg
+!Rthinking.jpg
+!Rthinking2.jpg
