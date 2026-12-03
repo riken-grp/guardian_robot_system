@@ -1,0 +1,14 @@
+// user-defined keyword replace dictionary
+// keywordのreplaceを下記のformatで指定する
+// 1 行目 文字 - を 1 回以上繰り返した行 (必須)
+// 2 行目 キーワード (必須)
+// 3 行目 AI 中間言語 (必須)
+// 4 行目 マッチモード (必須ではない) any または boundary
+----
+■
+#[[SILENCE msec=2000]]
+any
+----
+＠
+#[[SILENCE msec=3000]]
+any

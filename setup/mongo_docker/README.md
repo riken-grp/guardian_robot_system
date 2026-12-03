@@ -182,7 +182,7 @@ Web UI にはログインが無いため、信頼できるネットワーク内�
 | `__MONGO_HOST__` / `__MONGO_PORT__` | 自動（ロボットDB のホスト名・ポート） | ロボットDB `robot_config.system_parameters` | MongoDB の接続先 |
 | `__LLM_HOST__` | 自動（「LLM サーバの URL」のホスト部） | ロボットDB `robot_config.system_parameters`（memory / llm_responder） | LLM サーバ（OpenAI 互換 API）のホスト |
 | `__EMBED_HOST__` | 対話 | ロボットDB `robot_config.system_parameters`（memory / llm_responder） | 埋め込み API のホスト |
-| `__TTS_HOST__` | 対話 | ロボットDB `persona.Voice` | 音声合成サーバのホスト（`type` が `hoya` のとき使用） |
+| `__TTS_HOST__` | 対話 | ロボットDB `persona.Voice` | 音声合成サーバ（`modules/indy_modules/tts/tts_http_server`）のホスト（`type` が `hoya` のとき使用） |
 | `__ADIN_SERVER__` | 対話 | ロボットDB `robot_config.system_parameters`（asr） | 音声認識の入力（adintool）サーバの IP |
 | `__AUDIO_IP__` | 対話 | ロボットDB `robot_config.system_parameters`（ros_audio_tracker） | 音声の送り先の IP |
 | `__GOOGLE_ASR_SERVER__` | 対話 | 設定DB `rism_configs.robot_list`（`google_asr`） | Google 音声認識中継サーバの IP |

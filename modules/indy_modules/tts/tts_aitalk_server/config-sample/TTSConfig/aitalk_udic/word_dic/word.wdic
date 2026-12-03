@@ -1,0 +1,3 @@
+# user-defined word dictionary
+; coding must be utf-8
+; <品詞>;<単語見出し>;<優先度>;<読み方>;<アクセント指定>

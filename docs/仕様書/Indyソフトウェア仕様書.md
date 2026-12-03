@@ -66,7 +66,7 @@ robodjは、Indyとは別のロボットシステム(2台のロボットによ�
 |60_robodj_watchdog_djri|ロボット状態(会話、動作、バッテリー)監視・記録(djri)|robot|ros_watchdog_launch.py|○|
 |60_robodj_watchdog_robodj|ロボット状態(会話、動作、バッテリー)監視・記録(robodj)|robot|ros_watchdog_launch.py|○|
 
-※音声合成用ソフトウェアサーバ(AITalk)の起動スクリプトは本リポジトリに含まれない。  
+※音声合成サーバ(tts_http_server、tts_aitalk_server)のソースは[modules/indy_modules/tts](../../modules/indy_modules/tts/README.md)にある。音声合成エンジン(ReadSpeaker、AITalk)とそのライセンス、起動スクリプトは本リポジトリに含まれない。  
 ※robodjの構築・起動手順は[docs/手順書/robodj構築.md](../手順書/robodj構築.md)を参照。
 
 ## 2. マシン間の通信
