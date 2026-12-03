@@ -1,10 +1,14 @@
 #!/bin/bash
+# ホーム（~/indy.env の STATION_POSE から、向きの方向へ 0.5m 進んだ位置）へ移動してから、
+# 充電ステーションへの自動ドッキングを行う。
+# ホームへは、ホームから向きの方向へ APPROACH_DIST [m] 進んだ点を経由して移動する。
 
-# 目的地座標
-X=20.64
-Y=-4.3
-Ym=-5.2
-YAW=0.7   # rad
+source "$(dirname "$(readlink -f "$0")")/tools/pose.sh"
+load_home_pose || exit 1
+
+APPROACH_DIST=0.9
+read -r AX AY <<< "$(awk -v x="$POSE_X" -v y="$POSE_Y" -v yaw="$POSE_YAW" -v d="$APPROACH_DIST" \
+    'BEGIN { printf "%.3f %.3f", x + d * cos(yaw), y + d * sin(yaw) }')"
 
 echo "Sending navigation goal..."
 
@@ -15,8 +19,8 @@ ros2 action send_goal \
     pose: {
       header: {frame_id: 'map'},
       pose: {
-        position: {x: ${X}, y: ${Ym}, z: 0.0},
-        orientation: { z: ${YAW}, w: -${YAW} }
+        position: {x: ${AX}, y: ${AY}, z: 0.0},
+        orientation: { z: ${POSE_QZ}, w: ${POSE_QW} }
       }
     }
   }" \
@@ -29,8 +33,8 @@ RESULT=$(ros2 action send_goal \
     pose: {
       header: {frame_id: 'map'},
       pose: {
-        position: {x: ${X}, y: ${Y}, z: 0.0},
-        orientation: { z: -${YAW}, w: ${YAW} }
+        position: {x: ${POSE_X}, y: ${POSE_Y}, z: 0.0},
+        orientation: { z: ${POSE_QZ}, w: ${POSE_QW} }
       }
     }
   }" \
@@ -47,7 +51,8 @@ RESULT=$(ros2 action send_goal \
 
 echo "$RESULT"
 
-if [ $? -eq 0 ]; then
+# ros2 action send_goal は、ゴールが中断(ABORTED)されても終了コード 0 で終わるため、表示された結果で判定する
+if grep -q "Goal finished with status: SUCCEEDED" <<< "$RESULT"; then
 	python3 ${GUARDIAN_ROBOT_PATH}/tools/bin/41_say_something.py バッテリー充電開始
 else
 	python3 ${GUARDIAN_ROBOT_PATH}/tools/bin/41_say_something.py バッテリー充電失敗

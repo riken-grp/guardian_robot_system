@@ -327,10 +327,13 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    cp <guardian_robot_systemのパス>/indy.env.sample ~/indy.env
    ```
 
-2. ~/indy.envを開き、以下の項目をロボット搭載マシン用に設定する。
+2. ~/indy.envを開き、以下の表に従ってロボット搭載マシン用に設定する。
    ```
    vi ~/indy.env
    ```
+
+   表には、ロボット搭載マシンで値を設定する変数だけを載せている。  
+   先頭に`#`が付いた行(`# export ...`)は、設定する場合だけ`#`を外して値を書く。設定しない場合は`#`を付けたままにする。
 
    |変数名|設定値|
    |---|---|
@@ -339,14 +342,22 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    |ROBOT_NAME|ロボット名|
    |MONGO_URI|このロボットのMongoDB(ロボットDB)のホスト名またはIPアドレス(MongoDBを動かすサーバマシン)<br>※サーバマシンで`setup/mongo_docker/setup_mongo.sh`を実行したときの最後に表示される値にする。|
    |MONGO_PORT|ロボットDBのポート番号(e.g. 9110)<br>※同上。|
-   |RISM_CONFIG_HOST / RISM_CONFIG_PORT|設定DB(rism_configs)の接続先(任意。未設定の場合は`MONGO_URI`と`9100`)<br>※設定DBをロボットDBと別のサーバ・ポートに置いたときだけ設定する。|
+   |RISM_CONFIG_HOST<br>RISM_CONFIG_PORT<br>SCENARIO_DEMO|サーバマシンで`setup_mongo.sh`を実行したときの最後に表示された場合のみ、表示された`export`の行をそのまま~/indy.envの末尾に追記する。|
    |ROS_DOMAIN_ID|ROS_DOMAIN_ID(サーバマシンと同じ値を設定)|
-   |ZENOH_LISTEN|zenohの待ち受けIPアドレス(任意。空の場合は全インタフェースで待ち受け)|
-   |ZENOH_PORT|zenohのポート番号(任意。サーバマシンと同じ値を設定。空の場合は7447)|
+   |ZENOH_PORT|zenohのポート番号(7447以外を使う場合のみ。サーバマシンと同じ値を設定)|
+   |STATION_POSE|充電ステーションでドッキングしているときの位置と向き(`"x y yaw"`。x、yは地図の座標[m]、yawは向き[rad])<br>`20_set_poseangle_to_station.sh`はこの位置を初期位置に設定し、`40_goto_home.sh`、`40_goto_home_and_charge.sh`はこの位置から向きの方向へ0.5m進んだ位置(ホーム)へ移動する。<br>※「9. 地図の作成」の後に設定する。空の場合、これらのスクリプトはエラーで終了する。|
+   |SLACK_WEBHOOK_URL|レスキューモードの通知先のSlack Webhook URL(通知する場合のみ。空の場合は通知しない)|
+   |DEEPL_API_KEY|DeepLのAPIキー(chat_monitorで自動翻訳を使う場合のみ)|
+   |MIC_ARRAY_DEVICE|マイクアレイのALSA入力デバイス名(`plughw:CARD=RASPZX16ch,DEV=0`以外の場合のみ)<br>※デバイス名は`arecord -L`で確認できる。|
+   |SPEAKER_SINK|スピーカーのPulseAudioのsink名(音量の設定で使用。サンプルの値と異なるスピーカーを使う場合のみ)<br>※sink名は`pactl list short sinks`で確認できる。|
+   |MIC_SOURCE|マイクのPulseAudioのsource名(`20_set_mic_volume_RASP-16ch.sh`で使用。サンプルの値と異なるマイクを使う場合のみ)<br>※source名は`pactl list short sources`で確認できる。|
 
-   ※`RMW_IMPLEMENTATION`、`CYCLONEDDS_URI`はサンプルの値から変更しないこと。  
-   　CycloneDDSの設定にはリポジトリ内の`setup/ros2/zenoh/cyclonedds.xml`(通信をマシン内に限定する設定)が使用され、マシン間の通信はzenoh-bridge-ros2ddsが中継する。  
-   　そのため、ホームディレクトリ等にcyclonedds.xmlを別途作成する必要はない。
+   表に無い次の変数は、ロボット搭載マシンでは使用しないか、サンプルの値のまま使う。サンプルの記載から変更しないこと。  
+   `RMW_IMPLEMENTATION`、`CYCLONEDDS_URI`、`ROS_LOG_DIR`、`ZENOH_MODE`、`ZENOH_ROBOT_ADDR`、`SCENARIO_ROBOTS`、`OPENAI_API_KEY`、`INDYXE_VIEWER_PORT`、`ASR_GPU_ID`、`CUDA_VISIBLE_DEVICES`
+
+   ※CycloneDDSは、リポジトリ内の`setup/ros2/zenoh/cyclonedds.xml`(通信をマシン内に限定する設定)を使用する。マシン間の通信はzenoh-bridge-ros2ddsが中継する。そのため、ホームディレクトリ等にcyclonedds.xmlを別途作成する必要はない。  
+   ※`ZENOH_MODE`が空の場合、`ON_ROBOT`が`1`のため、zenoh-bridge-ros2ddsは待ち受け側(ロボット側)として起動する。  
+   ※サンプルの「pyindy(サーバマシンのみ)」の設定は、`ON_ROBOT`が`1`の場合は何もしないため、残したままでよい。
 
 3. .bashrcを開き、以下の設定を追加する。
    ```
@@ -533,9 +544,9 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
 
 ### 9.4. 地図の保存
 
-SLAMを起動したまま、以下を行う。
+地図は、SLAMが動いている間に保存する。9.1でSLAMを起動したターミナルと、9.3のキーボード操作のターミナルは、`Ctrl+C`で終了せずにそのまま残しておく。
 
-1. 以下のコマンドを実行し、地図を保存する。  
+1. **新しいターミナルを開き**、以下のコマンドを実行して地図を保存する。  
    `<地図名>`には、環境を表す名前を付ける(e.g. `lab_1f`)。`<地図名>.pgm`(画像)と`<地図名>.yaml`(解像度・原点など)が作成される。
    ```
    mkdir -p ~/maps
@@ -552,7 +563,7 @@ SLAMを起動したまま、以下を行う。
    cat ~/maps/<地図名>.yaml
    ```
 
-3. キーボード操作とSLAMを`Ctrl+C`で終了する。  
+3. 地図を保存できたら、キーボード操作のターミナル(9.3)とSLAMのターミナル(9.1)で、それぞれ`Ctrl+C`を押して終了する。  
    ※地図の作成中、rover_wrapperが`~/config/rover_pose.txt`に新しい地図での現在位置を書き込んでいる。SLAMの終了後にロボットを動かさなければ、次の起動時にその位置から自己位置推定を始める。
 
 ### 9.5. 地図の配置
@@ -623,5 +634,6 @@ SLAMを起動したまま、以下を行う。
    ※設定した移動先は`/<ロボット名>/rover/goal_pose`に送られる(60_rviz.shの設定で変更済み)。  
    ※rvizから送った移動先は、`40_stop_nav.py`(rover_wrapper経由の移動を止めるもの)では止まらない。途中で止める場合は、ロボットの現在位置付近をGoal Poseで指定し直す(新しい移動先で上書きされる)。
 
-5. 新しい地図では座標が変わるため、地図の座標を使う設定(充電ステーションの位置、`40_goto_home.sh`の移動先、`20_set_poseangle_to_station.sh`の初期位置、シナリオで指定している移動先など)は、新しい地図の座標に合わせて変更すること。  
-   ※Goal Poseで移動させた(または手で置いた)ロボットが目的の位置にある状態で`ros2 topic echo --once /<ロボット名>/rover/pose`を実行すると、その位置の座標を確認できる。
+5. 新しい地図では座標が変わるため、地図の座標を使う設定(充電ステーションの位置、~/indy.envの`STATION_POSE`、シナリオで指定している移動先など)は、新しい地図の座標に合わせて変更すること。  
+   ※Goal Poseで移動させた(または手で置いた)ロボットが目的の位置にある状態で`ros2 topic echo --once /<ロボット名>/rover/pose`を実行すると、その位置の座標を確認できる。  
+   　`STATION_POSE`のyaw[rad]は、表示された`orientation`の`z`、`w`から`2*atan2(z, w)`で求める(e.g. `z: -0.707`、`w: 0.707`の場合は`-1.5708`)。

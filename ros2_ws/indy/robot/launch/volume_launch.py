@@ -20,7 +20,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument(
             "sink",
-            default_value="alsa_output.usb-0c76_USB_PnP_Audio_Device-00.analog-stereo",
+            # ~/indy.env の SPEAKER_SINK。未設定の場合は USB スピーカーの sink 名
+            default_value=os.getenv("SPEAKER_SINK") or "alsa_output.usb-0c76_USB_PnP_Audio_Device-00.analog-stereo",
         ),
         # -1: keep the current volume on startup
         DeclareLaunchArgument("initial_volume", default_value="-1"),

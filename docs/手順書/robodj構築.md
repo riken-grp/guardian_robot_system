@@ -51,23 +51,28 @@ robodjマシンは、2台のロボットの音声合成・状態監視と、Real
    vi ~/indy.env
    ```
 
+   表には、robodjで値を設定する変数だけを載せている。  
+   先頭に`#`が付いた行(`# export ...`)は、設定する場合だけ`#`を外して値を書く。設定しない場合は`#`を付けたままにする。
+
    |変数名|設定値|
    |---|---|
    |ON_ROBOT|空のまま(`1`を設定しないこと)<br>※robodjはロボット搭載マシンではないため、ロボット専用パッケージのビルドとレスキューモード監視(00_hv_watch)の起動は行わない。|
    |GUARDIAN_ROBOT_PATH|guardian_robot_systemリポジトリのパス|
    |ROBOT_NAME|`robodj`|
-   |SCENARIO_ROBOTS|`"dj_ri dj_ken"`<br>※シナリオ管理の対象ロボット。シナリオのactorの`robot1`がdj_ri、`robot2`がdj_kenに対応する。|
    |MONGO_URI|robodj用MongoDB(ロボットDB)のホスト名またはIPアドレス<br>※「6. MongoDBの準備」で、サーバマシンのsetup_mongo.shの最後に表示される`MONGO_URI`の値にする。|
    |MONGO_PORT|robodj用MongoDB(ロボットDB)のポート番号<br>※「6. MongoDBの準備」で、サーバマシンのsetup_mongo.shの最後に表示される`MONGO_PORT`の値にする。|
-   |RISM_CONFIG_HOST|設定DB(rism_configs)のホスト名(setup_mongo.shの最後に表示された場合のみ。未設定の場合は`MONGO_URI`)|
-   |RISM_CONFIG_PORT|設定DBのポート番号(setup_mongo.shの最後に表示された場合のみ。未設定の場合は9100)|
-   |SCENARIO_DEMO|シナリオのデモID(設定DBの`demo_list`のキー。未設定の場合は`SCENARIO_ROBOTS`の先頭のロボット名 + `_demo`、すなわち`dj_ri_demo`)<br>※「6. MongoDBの準備」でデモのIDを`dj_ri_demo`以外にした場合のみ設定する。|
+   |RISM_CONFIG_HOST<br>RISM_CONFIG_PORT|設定DB(rism_configs)の接続先(setup_mongo.shの最後に表示された場合のみ、表示された`export`の行をそのまま~/indy.envの末尾に追記する。未設定の場合は`MONGO_URI`と9100)|
    |ROS_DOMAIN_ID|ROS_DOMAIN_ID|
-   |ZENOH_MODE|`listen`(zenohを使用する場合のみ)<br>※robodjは待ち受け側として起動する。`ZENOH_ROBOT_ADDR`は設定不要。|
+   |ZENOH_MODE|`listen`(zenohを使用する場合のみ。`#`を外して設定する)<br>※robodjは待ち受け側として起動する。|
+   |ZENOH_PORT|zenohのポート番号(zenohを使用し、7447以外を使う場合のみ。接続するマシンと同じ値を設定)|
+   |SCENARIO_ROBOTS|`"dj_ri dj_ken"`(`#`を外して設定する)<br>※シナリオ管理の対象ロボット。シナリオのactorの`robot1`がdj_ri、`robot2`がdj_kenに対応する。|
+   |SCENARIO_DEMO|シナリオのデモID(設定DBの`demo_list`のキー。未設定の場合は`SCENARIO_ROBOTS`の先頭のロボット名 + `_demo`、すなわち`dj_ri_demo`)<br>※「6. MongoDBの準備」でデモのIDを`dj_ri_demo`以外にした場合のみ、setup_mongo.shの最後に表示された`export`の行をそのまま~/indy.envの末尾に追記する。|
    |DEEPL_API_KEY|DeepLのAPIキー(chat_monitorで自動翻訳を使う場合のみ)|
 
-   ※`RMW_IMPLEMENTATION`、`CYCLONEDDS_URI`はサンプルの値から変更しないこと。  
-   　サンプルの`CYCLONEDDS_URI`は、ROSの通信をマシン内に限定する設定である。  
+   表に無い次の変数は、robodjでは使用しないか、サンプルの値のまま使う。サンプルの記載から変更しないこと。  
+   `RMW_IMPLEMENTATION`、`CYCLONEDDS_URI`、`ROS_LOG_DIR`、`ZENOH_ROBOT_ADDR`、`SLACK_WEBHOOK_URL`、`OPENAI_API_KEY`、`MIC_ARRAY_DEVICE`、`SPEAKER_SINK`、`MIC_SOURCE`、`STATION_POSE`、`INDYXE_VIEWER_PORT`、`ASR_GPU_ID`、`CUDA_VISIBLE_DEVICES`
+
+   ※サンプルの`CYCLONEDDS_URI`は、ROSの通信をマシン内に限定する設定である。  
    ※setup_mongo.shの最後には`export ROBOT_NAME=dj_ri`が表示されるが、robodjの`ROBOT_NAME`は`robodj`のままにすること(dj_riはシナリオ管理の対象ロボットとして`SCENARIO_ROBOTS`に指定する)。
 
 3. .bashrcを開き、以下の設定を追加する。
