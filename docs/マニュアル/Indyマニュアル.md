@@ -399,10 +399,10 @@ MongoDBは、設定DBとロボットDBの2種類がある。主なパラメー�
 |MongoDB|既定のポート|主なDatabase/Collection|内容|
 |---|---|---|---|
 |設定DB(全ロボット共通)|9100|`rism_configs`/`rism_config`|シナリオマネージャの設定|
-|||`rism_configs`/`robot_list`|ロボットごとの設定(接続するDB、LLM、音声認識の設定など)|
+|||`rism_configs`/`robot_list`|ロボットごとの設定(接続するDB、LLMのプロンプト、音声認識の設定など)|
 |||`rism_configs`/`demo_list`|デモごとの設定(シナリオを読むDB)|
 |||`rism_configs`/`common`|全ロボット共通の設定(天気の取得など)|
-|ロボットDB(ロボットごと)|9100+10×N(1台目は9110)|`robot_config`/`system_parameters`|各モジュールのパラメータ(「3.1. パラメータ」)|
+|ロボットDB(ロボットごと)|9100+10×N(1台目は9110)|`robot_config`/`system_parameters`|各モジュールのパラメータ(「3.1. パラメータ」)、LLMの接続先と切り替え(`name`が`llm`のDocument)|
 |||`demo_configs`/`scenarios`など|シナリオ(「5.2. 新規シナリオの追加」)|
 |||`memory_settings`、`persona`|LLMのプロンプト、ジェスチャーの定義など|
 |||`tBlackBoard`|観測、ロボットへの動作指示、実行中の状態など(ロボット・シナリオマネージャが書き込む)|

@@ -127,6 +127,8 @@ The general memory settings are read from MongoDB, database `robot_config`, coll
 - `debug_msgs`: enable debug log output. Default value is `False`.
 - `default_forgetting`: Not read by the current code. The default forgetting parameters are defined in `memory/util/settings.py`.
 
+The LLM connection (`url`, `model`, `api_key`) and the embedding API are taken from the Document whose `name` is `llm` (its `active` backend), overriding those in `memory`. When the backend has no `embed_api` (`null`), memories are still stored in MongoDB but are not indexed in the Embeddings database.
+
 The `memory_settings` database holds the following collections:
 
 - `llm_prompts`: Collection of Prompts used in dialogue summarization. Each promp comes in English and Japanese.

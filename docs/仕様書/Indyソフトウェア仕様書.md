@@ -106,11 +106,15 @@ Web UI(構築時に選択した場合)は、MongoDBのポート番号+1で開く
 |asr|asr|
 |gestures_modes|gestures_modes、robot(ジェスチャー制御)|
 |human_tracker|human_tracker|
+|llm|llm_responder、memory、シナリオマネージャ(LlmJPEventGenerator)|
 |llm_responder|llm_responder|
 |map_server|world(地図の配信)|
 |memory|memory|
 |ros_audio_tracker|audio_publisher、human_tracker|
 |sensor_tf|sensor_tf_publisher|
+
+※`llm`は、LLMの接続先(`url`、`model`、`api_key`、埋め込みの`embed_api`)を、`backends`に`openai`(OpenAI API)、`local`(ローカルのLLM)として持ち、`active`で使う方を選ぶ。llm_responder、memory、シナリオマネージャは、`llm_responder`、`memory`、`robot_list`の`llm`に書いた接続先ではなく、この接続先を使う。  
+　LLMが使えない場合(APIキーが無い、接続できないなど)、ロボットは`fallback`の定型文を話す。設定方法は[setup/mongo_docker/README.md](../../setup/mongo_docker/README.md)の「LLM の設定」を参照すること。
 
 ### 3.2. シナリオ関連のコレクション
 
@@ -159,7 +163,7 @@ Web UI(構築時に選択した場合)は、MongoDBのポート番号+1で開く
 |action_db|動作指示を書くDB(`host`、`port`、`dbname`(`tBlackBoard`)、`version`(`1.0`、`2.0`。省略時は`2.0`。標準の構築では`1.0`))。動作指示は`dbname`の`Actions`コレクションに書く|
 |physical_topic、cyber_topic|観測を読むDB(`host`、`port`)。省略時は`demo_list`の`host`、`port`|
 |internalstate_db|内部状態と`current_state`を書くDB(`host`、`port`、`dbname`)|
-|llm|発話の生成に使うLLM(`url`、`model`、`system_prompt`、`defaults`(`temperature`など)、`log_db`)|
+|llm|発話の生成に使うLLMの設定(`system_prompt`、`defaults`(`temperature`など)、`log_db`)。接続先は、`action_db`のロボットDBの`robot_config.system_parameters`の`llm`(「3.1. パラメータ」)を使う|
 |google_asr|Google音声認識の中継サーバ(`NumASR`、`ServerConf`、`AliveMesgInterval`)。ロボット側が読む|
 |asr_target_angle|音声認識に使う音源の角度の範囲[度]。ロボット側(db_management)が読む|
 |ignore_non_looking|ロボットを見ていない人の音声認識を登録しないフラグ。ロボット側(db_management)が読む|

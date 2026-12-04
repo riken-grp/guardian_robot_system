@@ -29,6 +29,8 @@ The launcher supports the following launch arguments:
 
 The responder settings (LLM/embedding API, prompts collection, ASR timeouts, `adintool_ports`, etc.) are read from the MongoDB database `robot_config`, collection `system_parameters`, in the Document whose `name` is `llm_responder` (its `config` field). The default data is in `setup/mongo_docker/default_data/robot_config.system_parameters.json`.
 
+The LLM connection (`url`, `model`, `api_key`, and the embedding API) is read from the Document whose `name` is `llm` in the same collection: its `active` field selects one of `backends` (`openai` or `local`), and that backend overrides the connection in `llm_responder`. When the backend has no `embed_api` (`null`), the embeddings database is not used. When the LLM cannot be used (no API key, connection or authentication errors), the robot speaks the `fallback` utterance of the `llm` Document. See `setup/mongo_docker/README.md` (LLM の設定).
+
 # Features
 
 The Responder has the following components:
