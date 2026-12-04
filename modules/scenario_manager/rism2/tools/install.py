@@ -26,7 +26,7 @@ import argparse
 import json
 import socket
 import sys
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
@@ -64,8 +64,6 @@ class Answers:
     robot_id: str = ""                       # 空なら robot<番号>
     name_alias: str = ""
     demo_id: str = ""
-    llm_url: str = "http://localhost:8001/v1"
-    llm_model: str = "indy-instruct"
     install_samples: bool = True
 
     def __post_init__(self):
@@ -77,6 +75,12 @@ class Answers:
         self.robot_id = self.robot_id or f"robot{self.robot_number}"
         self.name_alias = self.name_alias or self.robot_id[:1].upper() + self.robot_id[1:]
         self.demo_id = self.demo_id or f"{self.robot_id}_demo"
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Answers":
+        """install_answers.json の中身から作る（今は使わない項目は無視する）"""
+        names = {f.name for f in fields(cls)}
+        return cls(**{k: v for k, v in data.items() if k in names})
 
 
 # ---------------------------------------------------------------- docker compose
@@ -319,8 +323,7 @@ def setup_db_args(a: Answers, extra: Optional[List[str]] = None) -> List[str]:
     """tools/setup_db.py に渡す引数"""
     args = ["--config-host", a.config_host, "--config-port", str(a.config_port),
             "--scenario-host", a.robot_host, "--scenario-port", str(a.robot_port),
-            "--robot-id", a.robot_id, "--name-alias", a.name_alias, "--demo-id", a.demo_id,
-            "--llm-url", a.llm_url, "--llm-model", a.llm_model]
+            "--robot-id", a.robot_id, "--name-alias", a.name_alias, "--demo-id", a.demo_id]
     if not a.install_samples:
         args += ["--only", "config"]
     return args + (extra or [])
@@ -434,14 +437,11 @@ def ask(p: Prompter, base: Answers) -> Answers:
     robot_id = p.text("ロボットの ID（robot_list のキー、ROS のトピック名にも使う）", default_id)
     name_alias = p.text("表示名", base.name_alias if base.robot_id == robot_id else robot_id[:1].upper() + robot_id[1:])
     demo_id = p.text("デモの ID（main.py の --demo）", base.demo_id if base.robot_id == robot_id else f"{robot_id}_demo")
-    llm_url = p.text("LLM サーバの URL（OpenAI 互換）", base.llm_url)
-    llm_model = p.text("LLM のモデル名", base.llm_model)
     samples = p.yes("サンプルのシナリオと知識も入れますか？", base.install_samples)
     return Answers(new_config=new_config, same_server=same, config_host=config_host, config_port=config_port,
                    robot_number=robot_number, robot_host=robot_host, robot_port=robot_port, web_ui=web_ui, data_dir=data_dir, mongo_user=mongo_user,
                    output_dir=output_dir, robot_id=robot_id,
-                   name_alias=name_alias, demo_id=demo_id, llm_url=llm_url, llm_model=llm_model,
-                   install_samples=samples)
+                   name_alias=name_alias, demo_id=demo_id, install_samples=samples)
 
 
 def web_ui_urls(a: Answers) -> List[str]:
@@ -462,7 +462,6 @@ def summary(a: Answers) -> str:
         ("データ", f"{a.data_dir}/（" + ("mongodb_for_rism_config、" if a.new_config else "")
          + f"mongodb_for_{a.robot_id}）、ユーザー {a.mongo_user}"),
         ("ロボット", f"{a.robot_id}（表示名 {a.name_alias}、デモ {a.demo_id}）"),
-        ("LLM", f"{a.llm_model} @ {a.llm_url}"),
         ("サンプル", "入れる" if a.install_samples else "入れない（設定だけ）"),
     ]
     return "\n".join(f"  {k:8} {v}" for k, v in rows)
@@ -516,7 +515,7 @@ def main(argv=None, input_func: Callable[[str], str] = input) -> int:
     p = Prompter(input_func)
 
     if args.answers:
-        a = Answers(**json.loads(Path(args.answers).read_text(encoding="utf-8")))
+        a = Answers.from_dict(json.loads(Path(args.answers).read_text(encoding="utf-8")))
     else:
         print(__doc__.strip().splitlines()[0] + "\n（Enter で [ ] の中の値を使う）\n")
         a = ask(p, Answers(config_host=socket.gethostname(), robot_host=socket.gethostname()))

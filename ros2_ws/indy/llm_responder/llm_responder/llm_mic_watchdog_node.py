@@ -8,6 +8,7 @@ from typing import List, cast
 from common_msgs.msg import StringStamped  # type: ignore
 
 from pyindy.llm.embed_db import OpenAiEmbedDB
+from pyindy.llm.llm_backend import apply_llm_config, load_llm_config, resolve_api_key
 from pyindy.mongo import DialogueHistoryManager, UtteranceManager
 from pyindy.mongo.database_manager import PhysicalDBWriter
 from .util import ParamManager
@@ -83,6 +84,8 @@ class LlmMicWatchdogNode(Node):
 
         # Load all memory settings from DB
         self.mem_params = get_default_params(params)
+        # 話しかけの判定は OKITE / NEMASU だけを出力させるので、対話用の指示（system_prompt_suffix）は付けない
+        apply_llm_config(self.mem_params, load_llm_config(db_server), dialogue=False)
 
         # LLM params
         llm_data = self.mem_params["llm"]
@@ -103,6 +106,7 @@ class LlmMicWatchdogNode(Node):
             + "\n出力は「OKITE」か「NEMASU」のどちらかだけで、他には何も書きません。"
         )  # Default Value
 
+        self.mem_params["embed_db"] = None
         if "embed_api" in self.mem_params and self.mem_params["embed_api"]:
 
             emb_settings = self.mem_params["embed_api"]
@@ -115,7 +119,7 @@ class LlmMicWatchdogNode(Node):
                     self.mem_params["embed_api"]["db_url"],
                     self.mem_params["embed_api"]["db_port"],
                     emb_settings["url"],
-                    emb_settings["api_key"],
+                    resolve_api_key(emb_settings["url"], emb_settings.get("api_key")),
                     emb_settings["model"],
                     emb_settings["dimensions"],
                 )
@@ -130,7 +134,7 @@ class LlmMicWatchdogNode(Node):
                 self.mem_params["embed_db"] = OpenAiEmbedDB.createFromPath(
                     embeddb_loc,
                     emb_settings["url"],
-                    emb_settings["api_key"],
+                    resolve_api_key(emb_settings["url"], emb_settings.get("api_key")),
                     emb_settings["model"],
                     emb_settings["dimensions"],
                 )

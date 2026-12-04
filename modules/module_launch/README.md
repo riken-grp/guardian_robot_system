@@ -60,6 +60,9 @@
    export ZENOH_ROBOT_ADDR=<ロボットのIPアドレス>  # 000_zenoh_bridge.sh を接続側(connect)で使う場合に必須
    export ZENOH_LISTEN=<待ち受けIPアドレス>   # 任意。待ち受け側(listen)。空なら全インタフェース
    export ZENOH_PORT=<ポート番号>             # 任意。空なら 7447
+   export AUDIO_SEND_DEVICE=<sink名>          # 任意。10_indyXe_send_audio_server.sh で送る音声の出力デバイス(そのモニターを送る)。未設定時は既定の出力デバイス
+   export INDYXE_VIEWER_PORT=<ポート番号>     # 任意。30_indyxe_viewer.sh の Webページのポート。未設定時は 8000
+   export INDYXE_VIEWER_OPTS=<オプション>     # 任意。30_indyxe_viewer.sh で main.py に追加で渡すオプション
    ```
 
 ## 使用方法
@@ -164,7 +167,7 @@ fi
 |05_indyXe_ssl_system.sh|ssl_system.launch.py|マイクの音声（05_indyXe_microphone_array.sh）と胸元のLiDARから、話者ごとの発話区間を切り出す機能を起動する。<br>・音源定位、人追跡、カメラの人物との統合、音源分離、話者ID付与<br>出力（recog/ssl/identified_speech_segments）は、サーバの50_grsrv_ros_asr.sh（音声認識）が使う。<br>サーバの音声認識の結果（recog/ssl/asr/analyzed）を asr/meta_data の形式に変換して配信する（asr_relay_node）。<br>※10_indyXe_mic2sock_16ch.shを使う構成では使用しない。|
 |10_indyXe_mic2sock_16ch.sh|-|マイクとスピーカーを用いて音声を送受信するRust製のリアルタイム音声通信プロジェクトを実行する。<br>※05_indyXe_microphone_array.shとは同時に起動できない（どちらか一方のみenableに入れる）。|
 |10_indyXe_robot_sense.sh|robot_sense.launch.py|頭部、胸付近の機器を起動する。<br>・lidar_ht_launch.py（胸元のLiDAR）<br>・rs_camera_recog_launch.py（頭部のRealSense）|
-|10_indyXe_send_audio_server.sh|pa_send_audio_server.sh|pa_send_audio_serverを起動し監視する。<br>終了した場合は、再起動する。|
+|10_indyXe_send_audio_server.sh|pa_send_audio_server.sh|pa_send_audio_serverを起動し監視する。<br>終了した場合は、再起動する。<br>送る音声は、環境変数AUDIO_SEND_DEVICE（未設定時は既定の出力デバイス）のモニター。|
 |20_grs_action_eye.sh|eye_launch.py|MongoDBに登録された目の表情指示（画像ファイル、表示時間）を読み取り、ROS2トピック経由で左右の目の画像を切り替える機能を起動する。|
 |20_grs_action_gesture.sh|gestures_modes_ac_launch.py|Indyのジェスチャーを管理・実行するためのROS2 Actionベースのシステムを起動する。|
 |20_grs_action_nav.sh|nav_smr_launch.py|MongoDBに登録された移動命令を読み取り、ローバへ実行指示を出す。<br>その進行状況・エラー・バッテリー・位置情報を定期的にMongoDBとROSトピックに送信する機能を起動する。|
@@ -174,7 +177,7 @@ fi
 |20_grs_action_volume.sh|volume_launch.py|robot/set_volume で受け取った値(%)にスピーカーの音量を変更する機能を起動する。|
 |20_grs_action_watchdog.sh|ros_watchdog_launch.py|ROS上の発話・音声認識・バッテリー情報を監視し、その内容のMongoDBへの記録や、バッテリー状態に応じたイベント発行を行う機能を実行する。|
 |30_chat_monitor.sh|getData.js|MongoDBに保存された発話データをWebブラウザへ配信するためのWebサーバを起動する。<br>MongoDBの接続先は引数、無ければ環境変数（MONGO_URI、MONGO_PORT）から取得する。|
-|30_indyxe_viewer.sh|main.py（indyxe_viewer）|サーバマシン用。ロボットの状態表示・操作画面(Webページ)をコンテナ(apptainer)内で起動する。標準では登録しない。<br>ロボット名は環境変数ROBOT_NAME、MongoDBの接続先は引数、無ければ環境変数（MONGO_URI、MONGO_PORT）から取得する。ポートは環境変数INDYXE_VIEWER_PORT（未設定時は8000）。<br>viewerは~/indy.env（アカウント）ごとに1つ起動する。1台のサーバマシンの複数のアカウントで起動する場合は、アカウントごとにINDYXE_VIEWER_PORTを別の値にする（使用中のポートを指定した場合は起動しない）。<br>ホストのuvと、コンテナ内で`uv sync`した依存パッケージが必要（[docs/手順書/サーバマシン構築.md](../../docs/手順書/サーバマシン構築.md)の「9. 起動スクリプトの準備」を参照）。|
+|30_indyxe_viewer.sh|main.py（indyxe_viewer）|サーバマシン用。ロボットの状態表示・操作画面(Webページ)をコンテナ(apptainer)内で起動する。標準では登録しない。<br>ロボット名は環境変数ROBOT_NAME、MongoDBの接続先は引数、無ければ環境変数（MONGO_URI、MONGO_PORT）から取得する。ポートは環境変数INDYXE_VIEWER_PORT（未設定時は8000）。main.pyに追加で渡すオプションは環境変数INDYXE_VIEWER_OPTS。<br>viewerは~/indy.env（アカウント）ごとに1つ起動する。1台のサーバマシンの複数のアカウントで起動する場合は、アカウントごとにINDYXE_VIEWER_PORTを別の値にする（使用中のポートを指定した場合は起動しない）。<br>ホストのuvと、コンテナ内で`uv sync`した依存パッケージが必要（[docs/手順書/サーバマシン構築.md](../../docs/手順書/サーバマシン構築.md)の「9. 起動スクリプトの準備」を参照）。|
 |50_grsrv_asr.sh|all_asr_launch.py|音声認識機能を起動する。<br>・asr_launch.py（音声認識(文字起こし)機能）<br>・asr_metadata_launch.py（音声認識補助(話し手情報、位置情報)機能）|
 |50_grsrv_db_management.sh|db_management.launch.py|認識結果やセンサ情報のMongoDBへの保存、監視・集計を行う機能を起動する。|
 |50_grsrv_human_tracker.sh|human_tracker.launch.py|LiDARとカメラのセンサー情報を統合し、人間を検出・追跡・識別し、その位置と方向をROS 2上で可視化・配信する機能を起動する。|

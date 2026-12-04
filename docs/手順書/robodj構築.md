@@ -65,12 +65,13 @@ robodjマシンは、2台のロボットの音声合成・状態監視と、Real
    |ROS_DOMAIN_ID|ROS_DOMAIN_ID|
    |ZENOH_MODE|`listen`(zenohを使用する場合のみ。`#`を外して設定する)<br>※robodjは待ち受け側として起動する。|
    |ZENOH_PORT|zenohのポート番号(zenohを使用し、7447以外を使う場合のみ。接続するマシンと同じ値を設定)|
+|ZENOH_LISTEN|zenohで待ち受けるIPアドレス(zenohを使用し、待ち受けるネットワークを限定する場合のみ。未設定の場合は全インタフェース`0.0.0.0`)|
    |SCENARIO_ROBOTS|`"dj_ri dj_ken"`(`#`を外して設定する)<br>※シナリオ管理の対象ロボット。シナリオのactorの`robot1`がdj_ri、`robot2`がdj_kenに対応する。|
    |SCENARIO_DEMO|シナリオのデモID(設定DBの`demo_list`のキー。未設定の場合は`SCENARIO_ROBOTS`の先頭のロボット名 + `_demo`、すなわち`dj_ri_demo`)<br>※「6. MongoDBの準備」でデモのIDを`dj_ri_demo`以外にした場合のみ、setup_mongo.shの最後に表示された`export`の行をそのまま~/indy.envの末尾に追記する。|
    |DEEPL_API_KEY|DeepLのAPIキー(chat_monitorで自動翻訳を使う場合のみ)|
 
    表に無い次の変数は、robodjでは使用しないか、サンプルの値のまま使う。サンプルの記載から変更しないこと。  
-   `RMW_IMPLEMENTATION`、`CYCLONEDDS_URI`、`ROS_LOG_DIR`、`ZENOH_ROBOT_ADDR`、`SLACK_WEBHOOK_URL`、`OPENAI_API_KEY`、`MIC_ARRAY_DEVICE`、`SPEAKER_SINK`、`MIC_SOURCE`、`STATION_POSE`、`INDYXE_VIEWER_PORT`、`ASR_GPU_ID`、`CUDA_VISIBLE_DEVICES`
+   `RMW_IMPLEMENTATION`、`CYCLONEDDS_URI`、`ROS_LOG_DIR`、`ZENOH_ROBOT_ADDR`、`SLACK_WEBHOOK_URL`、`OPENAI_API_KEY`、`MIC_ARRAY_DEVICE`、`SPEAKER_SINK`、`MIC_SOURCE`、`AUDIO_SEND_DEVICE`、`STATION_POSE`、`INDYXE_VIEWER_PORT`、`INDYXE_VIEWER_OPTS`、`ASR_GPU_ID`、`CUDA_VISIBLE_DEVICES`
 
    ※サンプルの`CYCLONEDDS_URI`は、ROSの通信をマシン内に限定する設定である。  
    ※setup_mongo.shの最後には`export ROBOT_NAME=dj_ri`が表示されるが、robodjの`ROBOT_NAME`は`robodj`のままにすること(dj_riはシナリオ管理の対象ロボットとして`SCENARIO_ROBOTS`に指定する)。

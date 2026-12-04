@@ -1,8 +1,7 @@
 """
 RISM を動かすのに最低限必要な設定と、サンプルのシナリオを DB に入れる
 
-  uv run python tools/setup_db.py --host db.example.local --robot-id myrobot \\
-      --llm-url http://llm.example.local:8001/v1 --llm-model <モデル名>
+  uv run python tools/setup_db.py --host db.example.local --robot-id myrobot
 
 入れるもの（samples/ の JSON）:
   設定DB（--config-host / --config-port の rism_configs）
@@ -49,8 +48,6 @@ def parse_args(argv=None):
     p.add_argument("--robot-id", required=True, help="ロボットのID（例: indy3e）。ROSのトピック名にも使う")
     p.add_argument("--name-alias", help="ロボットの表示名（既定: robot-id の先頭を大文字にしたもの）")
     p.add_argument("--demo-id", help="デモのID（既定: <robot-id>_demo）。main.py の --demo に渡す")
-    p.add_argument("--llm-url", default="http://localhost:8001/v1", help="LLM サーバの URL")
-    p.add_argument("--llm-model", default="indy-instruct", help="LLM のモデル名")
     p.add_argument("--only", choices=["config", "scenarios", "knowledge"], action="append",
                    help="入れるものを絞る（複数指定可）。既定は全部")
     p.add_argument("--update", action="store_true", help="同じ名前の文書があれば置き換える")
@@ -69,8 +66,6 @@ def placeholders(args) -> Dict[str, Any]:
         "db_host": args.scenario_host,
         "db_port": args.scenario_port,
         "scenario_db": args.scenario_db,
-        "llm_url": args.llm_url,
-        "llm_model": args.llm_model,
     }
 
 

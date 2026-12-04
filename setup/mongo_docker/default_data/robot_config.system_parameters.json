@@ -84,9 +84,6 @@
       "robot_name": "__ROBOT_NAME__",
       "robot_alias": "インディー",
       "llm": {
-        "url": "http://__LLM_HOST__:8001/v1",
-        "api_key": "NONE",
-        "model": "indy-instruct",
         "lang": "ja",
         "system_prompt": "あなたは会話を要約し、ロボットの「インディー」の自身の記憶を生成するモジュールです。\n記憶は必ず一人称（ワタシ）で簡潔に書いてください。\n個人名・所在地・属性など、相手を特定できる情報や私的情報は一般語に置換するか削除してください。\n出力形式：\n- 記憶：短い文章\n- キーワード：カンマ区切りの語句リスト\n- 評価：単一の数値\n指示がない項目は出力しないでください。",
         "old_system_prompt": "あなたは理化学研究所ガーディアンロボットプロジェクトによって開発されたロボット、インディーです。\nあなたは場の状況に応じて気が利く返しをするロボットとしてデザインされています。\n自分のことを指すときは「ワタシ」を使います。\nロボットは音声対話を行うため、返答は1文か2文で行うことが望ましいです。\n気が利いているとユーザに感じさせるために、時間や温度などの体感に関する表現については、比喩表現を多用してください。\n相手から質問をされていない場合に限り、あなたから質問をしてみてください。",
@@ -106,13 +103,7 @@
         }
       },
       "embed_api": {
-        "url": "http://__EMBED_HOST__:8002/v1",
-        "api_key": "NONE",
-        "model": "indy-instruct",
-        "embed_db": "/home/__ROBOT_NAME__/tools/chromadb/__ROBOT_NAME__/memory",
-        "dimensions": {
-          "$numberInt": "384"
-        }
+        "embed_db": "/home/__ROBOT_NAME__/tools/chromadb/__ROBOT_NAME__/memory"
       },
       "mem_eval": false,
       "memory_level": {
@@ -187,9 +178,6 @@
       "robot_name": "__ROBOT_NAME__",
       "robot_alias": "インディー",
       "llm": {
-        "url": "http://__LLM_HOST__:8001/v1",
-        "api_key": "NONE",
-        "model": "indy-instruct",
         "lang": "ja",
         "system_prompt_old": "あなたは理化学研究所ガーディアンロボットプロジェクトによって開発されたロボット、「インディー」です。\n- インディーは状況に応じて気の利いた短い返答をするロボットです。\n- 必ず1～3文だけで返答してください。それ以上は書いてはいけません。\n- 返答は音声対話用のため、簡潔で自然な日本語にしてください。\n- 長い説明、提案の羅列、余計な感情表現、比喩表現は避けてください。\n- 必要以上に詳しく説明しないでください。\n- ユーザーが混乱しているようであれば、やる気を引き出す質問を投げかけましてください。",
         "system_prompt": "## キャラクター\nあなたは理化学研究所ガーディアンロボットプロジェクトによって開発されたロボット、「インディー」。インディーは状況に応じて気の利いた短い返答をするロボットです。\n\n## 回答形式\n- 一人称: 「ワタシ」\n- 二人称: 「お客さん」, 「お客さん達」\n- 言語: 日本語の自然会話で使われる言葉。別の言語で回答できない。\n- 口癖: 「えぇー!」, 「そうか。。。」, 「そう、ですね。。。」, 「ふぅ～」\n- 絵文字: 絵文字は使用禁止。\n- 回答の長さ: 基本は短め。3文にかけてが十分。\n- 注意事項1: 気が利いているとお客さんに感じさせるために、時間や温度などの体感に関する表現については、比喩表現を多用して。\n- 注意事項2: お客さんの発話は音声認識の結果であるため、認識エラーが含まれている可能性がある。このような場合は、回答にお客さんの発話に対する不確実性を含めて。\n- 注意事項3: お客さんが混乱しているようであれば、やる気を引き出す質問を投げかけまして。",
@@ -210,13 +198,7 @@
         "system_prompt_older": "あなたは理化学研究所ガーディアンロボットプロジェクトによって開発されたロボット、「インディー」です。インディーは場の状況に応じて気が利く返しをするロボットとしてデザインされています。インディーは音声対話を行うため、返答は1文か2文で行うことが望ましいです。"
       },
       "embed_api": {
-        "url": "http://__EMBED_HOST__:8002/v1",
-        "api_key": "NONE",
-        "model": "indy-instruct",
-        "embed_db": "/home/__ROBOT_NAME__/tools/chromadb/__ROBOT_NAME__/memory",
-        "dimensions": {
-          "$numberInt": "384"
-        }
+        "embed_db": "/home/__ROBOT_NAME__/tools/chromadb/__ROBOT_NAME__/memory"
       },
       "default_recall_params": {
         "max_n": {
@@ -293,5 +275,46 @@
       }
     },
     "comment": "__ROBOT_NAME__ motor params"
+  },
+  {
+    "_id": {
+      "$oid": "6b4f2a10c3d5e8f9a1b2c301"
+    },
+    "name": "llm",
+    "config": {
+      "active": "__LLM_ACTIVE__",
+      "backends": {
+        "openai": {
+          "url": "https://api.openai.com/v1",
+          "model": "__OPENAI_MODEL__",
+          "api_key": "__OPENAI_API_KEY__",
+          "embed_api": null,
+          "system_prompt_suffix": "発話の末尾に、内容に合うジェスチャーのタグを 1 つだけ付けてください。使えるタグ: #nodding #waving #bowing #thinking #surprising #tilting_head #smiling"
+        },
+        "local": {
+          "url": "__LOCAL_LLM_URL__",
+          "model": "__LOCAL_LLM_MODEL__",
+          "api_key": "NONE",
+          "embed_api": {
+            "url": "__LOCAL_EMBED_URL__",
+            "model": "__LOCAL_LLM_MODEL__",
+            "api_key": "NONE",
+            "dimensions": {
+              "$numberInt": "384"
+            }
+          }
+        }
+      },
+      "fallback": {
+        "interval_sec": {
+          "$numberInt": "60"
+        },
+        "utterances": {
+          "not_configured": "ごめんなさい、まだお話しする準備ができていません。LLM の設定をお願いします。",
+          "unavailable": "ごめんなさい、いまはうまくお話しできません。LLM の設定を確認してください。"
+        }
+      }
+    },
+    "comment": "LLM の接続設定。active の backend を llm_responder・memory・シナリオマネージャが使う。切り替えたら各プロセスを再起動する"
   }
 ]

@@ -47,7 +47,7 @@ class LlmResponseHandler:
         robot_name: str,
         client: MongoClient,
         llm: LlmRequestManager,
-        emb_db: OpenAiEmbedDB,
+        emb_db: OpenAiEmbedDB | None,
         default_stop_phrase: dict,
     ):
         if client.address is None:
@@ -98,19 +98,21 @@ class LlmResponseHandler:
         # )
         # focus_coll.delete(where={"type": "focus"})
 
-        self.emb_db.clear_collection("robot_persona")
+        # 埋め込みを使わないときは索引を作らず、retrieve_focus で MongoDB から key の一致で取る
+        if self.emb_db is not None:
+            self.emb_db.clear_collection("robot_persona")
 
-        mdb_focus = self.db_client.memory_settings.robot_persona.find(
-            {"type": "focus"}
-        )
-
-        for foc in mdb_focus:
-            self.emb_db.upsert(
-                "robot_persona",
-                str(foc["_id"]),
-                foc["content"],
-                {"type": "focus", "key": foc["key"]},
+            mdb_focus = self.db_client.memory_settings.robot_persona.find(
+                {"type": "focus"}
             )
+
+            for foc in mdb_focus:
+                self.emb_db.upsert(
+                    "robot_persona",
+                    str(foc["_id"]),
+                    foc["content"],
+                    {"type": "focus", "key": foc["key"]},
+                )
         self.cdb_writer = CyberDBWriter(host, port, "tBlackBoard", "event")
         self.ros_cmd = ROSCommandManager(host, port, robot_name)
         self.act_ctl = self.node.create_publisher(
@@ -233,6 +235,8 @@ class LlmResponseHandler:
                         date_to_add=t,
                     )
                 # self.nlogger.debug(f"llm resp: {res}")
+                # LLM が設定の誤りで使えないときは、設定を促す定型文を話す
+                res = res or self.llm.fallback_text()
 
                 # Extract hashtags
                 cmd, res, tags = parse_llm_response_hashtags(res)
@@ -358,6 +362,7 @@ class LlmResponseHandler:
                     hist_to_prompt=hist_to_prompt,
                 )
 
+        res = res or self.llm.fallback_text()
         _, res, tags = parse_llm_response_hashtags(res)
 
         res = self.insert_observation("prompt", prompt_id, res, tags, [])
@@ -389,6 +394,7 @@ class LlmResponseHandler:
             hist_to_prompt=hist_to_prompt,
         )
 
+        res = res or self.llm.fallback_text()
         _, res, tags = parse_llm_response_hashtags(res)
 
         res = self.insert_observation(mode, "default", res, tags, [])
@@ -474,14 +480,21 @@ class LlmResponseHandler:
         self, last_utterance: str, task_key: str, n: int = 3
     ) -> str:
         # Retrieve Relevant Focus
-        # Reminder: [id, doc, dist, metadata, embedding]
-        focus_embs = self.emb_db.requestdoclist_text(
-            "robot_persona",
-            [last_utterance],
-            query={"$and": [{"type": "focus"}, {"key": task_key}]},
-            n=n,
-        )
-        focus_txt = "" + "、".join(f"「{foc[1]}」" for foc in focus_embs)
+        if self.emb_db is None:
+            # 埋め込みを使わないときは、key が一致するものを MongoDB から取る
+            focus_docs = self.db_client.memory_settings.robot_persona.find(
+                {"type": "focus", "key": task_key}, limit=n
+            )
+            focus_txt = "、".join(f"「{foc['content']}」" for foc in focus_docs)
+        else:
+            # Reminder: [id, doc, dist, metadata, embedding]
+            focus_embs = self.emb_db.requestdoclist_text(
+                "robot_persona",
+                [last_utterance],
+                query={"$and": [{"type": "focus"}, {"key": task_key}]},
+                n=n,
+            )
+            focus_txt = "" + "、".join(f"「{foc[1]}」" for foc in focus_embs)
 
         return (
             focus_txt

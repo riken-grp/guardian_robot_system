@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 import pymongo
+from pyindy.llm.llm_backend import apply_llm_config, load_llm_config, resolve_api_key
 import rclpy
 from .util import ParamManager
 from rclpy.logging import LoggingSeverity as LS
@@ -85,6 +86,8 @@ class MemoryNode(Node):
 
         # Load all memory settings from DB
         self.mem_params = get_default_params(params)
+        # LLM の接続設定（robot_config.system_parameters の llm）。記憶の要約なので対話用の指示は付けない
+        apply_llm_config(self.mem_params, load_llm_config(self.db_server), dialogue=False)
 
         debug_msgs = self.mem_params["debug_msgs"]
         self.get_logger().set_level(LS.DEBUG if debug_msgs else LS.INFO)
@@ -103,16 +106,16 @@ class MemoryNode(Node):
         llm_data["robot_name"] = self.mem_params["robot_name"]
         llm_data["robot_alias"] = self.mem_params["robot_alias"]
 
-        embeddb_loc = str(
-            Path(self.mem_params["embed_api"]["embed_db"])
-            .expanduser()
-            .absolute()
-            .resolve()
-        )
-
+        # 埋め込みを使わない（embed_api が空）ときは、索引（chromadb）を作らない
         if "embed_api" in self.mem_params and self.mem_params["embed_api"]:
 
             emb_settings = self.mem_params["embed_api"]
+            embeddb_loc = str(
+                Path(self.mem_params["embed_api"]["embed_db"])
+                .expanduser()
+                .absolute()
+                .resolve()
+            )
 
             if (
                 "db_url" in self.mem_params["embed_api"]
@@ -144,7 +147,7 @@ class MemoryNode(Node):
                     self.mem_params["embed_api"]["db_url"],
                     self.mem_params["embed_api"]["db_port"],
                     emb_settings["url"],
-                    emb_settings["api_key"],
+                    resolve_api_key(emb_settings["url"], emb_settings.get("api_key")),
                     emb_settings["model"],
                     emb_settings["dimensions"],
                 )
@@ -152,7 +155,7 @@ class MemoryNode(Node):
                 self.mem_params["embed_db"] = OpenAiEmbedDB.createFromPath(
                     embeddb_loc,
                     emb_settings["url"],
-                    emb_settings["api_key"],
+                    resolve_api_key(emb_settings["url"], emb_settings.get("api_key")),
                     emb_settings["model"],
                     emb_settings["dimensions"],
                 )

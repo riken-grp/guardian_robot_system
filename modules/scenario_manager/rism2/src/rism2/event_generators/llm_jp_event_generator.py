@@ -6,6 +6,7 @@ from datetime import datetime
 from logging import getLogger
 from typing import List, Optional, Tuple
 
+from pyindy.llm.llm_backend import FallbackUtterance, apply_llm_config, load_llm_config, resolve_api_key
 from pyindy.llm.llm_wrapper import getValidatedWrapper
 from pyindy.mongo.internal_state_logger import get_internal_state_logger
 from pyindy.mongo.dialogue_history_manager import DialogueHistoryManager
@@ -54,25 +55,32 @@ class LlmJPEventGenerator(AbstractEventGenerator):
         The object must have a mapping of robots called "robot_list",
         and each value of that mapping must have a mapping called "llm"
         with the following elements:
-        - "url": HTTP Address of the LLM.
-        - "model": Name of the model being used in generation.
         - "system_prompt": The prompt to preppend to every generation request.
           This will condition the model, i.e. with its training knowledge cutoff.
+        - "defaults": LLM options (temperature, stop, ...).
+        - "log_db": Where to log LLM calls (optional).
+        LLM の接続設定（url・model・api_key）は、ロボットDB（"host"・"port"）の
+        robot_config.system_parameters の llm から読む（pyindy.llm.llm_backend）。
+        llm が無いときだけ、"llm" の "url"・"model"・"api_key" を使う。
         """
         self._logger = getLogger(__name__)
         r_list = config["robot_list"]
 
         # One Wrapper per robot
-        self.llm_wrappers = {
-            k: getValidatedWrapper(
-                r_conf["llm"]["url"],
-                r_conf["llm"]["model"],
-                r_conf["llm"]["system_prompt"],
-                defaults=r_conf["llm"]["defaults"],
-                log_db_info=r_conf["llm"].get("log_db", {}),
+        self.llm_wrappers = {}
+        # LLM が設定の誤りで使えないときに話す定型文（ロボットごと）
+        self.fallbacks = {}
+        for k, r_conf in r_list.items():
+            llm = self._robot_llm_settings(k, r_conf)
+            self.llm_wrappers[k] = getValidatedWrapper(
+                llm.get("url") or None,
+                llm.get("model", ""),
+                llm["system_prompt"],
+                defaults=llm["defaults"],
+                log_db_info=llm.get("log_db", {}),
+                api_key=resolve_api_key(llm.get("url"), llm.get("api_key")),
             )
-            for k, r_conf in r_list.items()
-        }
+            self.fallbacks[k] = FallbackUtterance(llm["fallback"])
 
         self.last_event = []
         self.last_user_uttr = {}
@@ -89,6 +97,21 @@ class LlmJPEventGenerator(AbstractEventGenerator):
 
         internal_state_logger = get_internal_state_logger(config)
         self.internal_coll = internal_state_logger.col if internal_state_logger is not None else None
+
+    def _robot_llm_settings(self, robot_name: str, r_conf: dict) -> dict:
+        """robot_list の llm に、ロボットDB の robot_config.system_parameters の llm の接続設定を入れたもの"""
+        settings = {"llm": dict(r_conf["llm"])}
+        try:
+            llm_config = load_llm_config(shared_client(r_conf["host"], r_conf["port"]))
+        except Exception as e:
+            self._logger.warning(f"[{robot_name}] robot_config.system_parameters の llm を読めません: {e}")
+            llm_config = None
+        if llm_config is None:
+            self._logger.info(f"[{robot_name}] LLM の接続設定は robot_list の llm を使います")
+        apply_llm_config(settings, llm_config, dialogue=True)
+        llm = settings["llm"]
+        self._logger.info(f"[{robot_name}] LLM: {llm.get('model')} @ {llm.get('url')}")
+        return llm
 
     def generate(self, scenario, speaker_name, event, history, opts):
         """
@@ -200,6 +223,11 @@ class LlmJPEventGenerator(AbstractEventGenerator):
 
         resp = ask(self._build_messages(llm_hist, ev_uttr, opts), settings["temperature"])
         self._logger.info(f"Generated Response: {resp}")
+        if not resp:
+            # LLM が設定の誤り（キーの未設定・キーや残高の誤り・サーバに接続できない）で使えないときは、設定を促す定型文を話す
+            fallback = self.fallbacks[robot_name].get(self.llm_wrappers[robot_name].last_error)
+            if fallback:
+                return "", fallback, ["bowing"]
         cmd, resp, tags = self._parse_utterance(resp)
 
         # 履歴にある自分の発話をそのまま繰り返した場合（履歴に残っているとまた写すので、それを外して作り直す）

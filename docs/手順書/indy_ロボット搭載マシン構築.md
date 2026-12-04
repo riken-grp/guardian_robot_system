@@ -355,15 +355,17 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    |RISM_CONFIG_HOST<br>RISM_CONFIG_PORT<br>SCENARIO_DEMO|サーバマシンで`setup_mongo.sh`を実行したときの最後に表示された場合のみ、表示された`export`の行をそのまま~/indy.envの末尾に追記する。|
    |ROS_DOMAIN_ID|ROS_DOMAIN_ID(サーバマシンと同じ値を設定)|
    |ZENOH_PORT|zenohのポート番号(7447以外を使う場合のみ。サーバマシンと同じ値を設定)|
+|ZENOH_LISTEN|zenohで待ち受けるIPアドレス(待ち受けるネットワークを限定する場合のみ。未設定の場合は全インタフェース`0.0.0.0`)|
    |STATION_POSE|充電ステーションでドッキングしているときの位置と向き(`"x y yaw"`。x、yは地図の座標[m]、yawは向き[rad])<br>`20_set_poseangle_to_station.sh`はこの位置を初期位置に設定し、`40_goto_home.sh`、`40_goto_home_and_charge.sh`はこの位置から向きの方向へ0.5m進んだ位置(ホーム)へ移動する。<br>※「9. 地図の作成」の後に設定する。空の場合、これらのスクリプトはエラーで終了する。|
    |SLACK_WEBHOOK_URL|レスキューモードの通知先のSlack Webhook URL(通知する場合のみ。空の場合は通知しない)|
    |DEEPL_API_KEY|DeepLのAPIキー(chat_monitorで自動翻訳を使う場合のみ)|
    |MIC_ARRAY_DEVICE|マイクアレイのALSA入力デバイス名(`plughw:CARD=RASPZX16ch,DEV=0`以外の場合のみ)<br>※デバイス名は`arecord -L`で確認できる。|
    |SPEAKER_SINK|スピーカーのPulseAudioのsink名(音量の設定で使用。サンプルの値と異なるスピーカーを使う場合のみ)<br>※sink名は`pactl list short sinks`で確認できる。|
    |MIC_SOURCE|マイクのPulseAudioのsource名(`20_set_mic_volume_RASP-16ch.sh`で使用。サンプルの値と異なるマイクを使う場合のみ)<br>※source名は`pactl list short sources`で確認できる。|
+|AUDIO_SEND_DEVICE|サーバへ送る音声のPulseAudioの出力デバイス(sink)名(`10_indyXe_send_audio_server`を使い、既定の出力デバイス以外の音声を送る場合のみ)<br>※このsinkのモニター(`<sink名>.monitor`)を送る。sink名は`pactl list short sinks`で確認できる。|
 
    表に無い次の変数は、ロボット搭載マシンでは使用しないか、サンプルの値のまま使う。サンプルの記載から変更しないこと。  
-   `RMW_IMPLEMENTATION`、`CYCLONEDDS_URI`、`ROS_LOG_DIR`、`ZENOH_MODE`、`ZENOH_ROBOT_ADDR`、`SCENARIO_ROBOTS`、`OPENAI_API_KEY`、`INDYXE_VIEWER_PORT`、`ASR_GPU_ID`、`CUDA_VISIBLE_DEVICES`
+   `RMW_IMPLEMENTATION`、`CYCLONEDDS_URI`、`ROS_LOG_DIR`、`ZENOH_MODE`、`ZENOH_ROBOT_ADDR`、`SCENARIO_ROBOTS`、`OPENAI_API_KEY`、`INDYXE_VIEWER_PORT`、`INDYXE_VIEWER_OPTS`、`ASR_GPU_ID`、`CUDA_VISIBLE_DEVICES`
 
    ※CycloneDDSは、リポジトリ内の`setup/ros2/zenoh/cyclonedds.xml`(通信をマシン内に限定する設定)を使用する。マシン間の通信はzenoh-bridge-ros2ddsが中継する。そのため、ホームディレクトリ等にcyclonedds.xmlを別途作成する必要はない。  
    ※`ZENOH_MODE`が空の場合、`ON_ROBOT`が`1`のため、zenoh-bridge-ros2ddsは待ち受け側(ロボット側)として起動する。  

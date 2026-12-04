@@ -8,7 +8,7 @@
 することは次のとおり。環境変数（mongo.env など）を手で書く必要はない。
   1. rism2 の tools/install.py と同じ質問で、MongoDB の docker compose ファイルを作る
      Indy 用に、キャッシュ上限とログのローテーションを docker-compose.indy.yml で足す（.env の COMPOSE_FILE で読む）
-  2. Indy で使う値（LLM・音声サーバなど）を聞く
+  2. Indy で使う値（LLM の種類・音声サーバなど）を聞く。LLM の API キーは DB に入れるときに聞く（Enter で飛ばせる）
   3. MongoDB が起動していれば、DB に入れる（書き込む前に内容を見せて確かめる）
      - 設定DB : RISM2 の設定とサンプルのシナリオ（rism2 の tools/setup_db.py）、
                 ロボット側の設定（rism_configs.robot_list への追記、rism_configs.common）
@@ -21,17 +21,18 @@ import os
 import re
 import socket
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
-from urllib.parse import urlparse
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 RISM2 = REPO / "modules" / "scenario_manager" / "rism2"
 sys.path[:0] = [str(RISM2 / "tools"), str(RISM2 / "src")]
 
-import install  # noqa: E402  rism2/tools/install.py（GRP のまま使う）
+import install  # noqa: E402  rism2/tools/install.py
 from install import Answers, Prompter  # noqa: E402
 
 DEFAULT_DATA = HERE / "default_data"            # ロボットDB に入れる標準データ（<db>.<collection>.json）
@@ -41,7 +42,6 @@ INDY_COMPOSE = "docker-compose.indy.yml"
 
 # 対話で聞くプレースホルダ（__名前__）。Enter で飛ばしたものは置き換えずに残す
 PLACEHOLDERS = [
-    ("EMBED_HOST", "埋め込み API のホスト（robot_config.system_parameters の memory / llm_responder）"),
     ("TTS_HOST", "音声合成サーバのホスト（persona.Voice。type が hoya のとき使用）"),
     ("ADIN_SERVER", "音声認識の入力（adintool）サーバの IP（robot_config.system_parameters の asr）"),
     ("AUDIO_IP", "音声の送り先の IP（robot_config.system_parameters の ros_audio_tracker）"),
@@ -50,15 +50,36 @@ PLACEHOLDERS = [
 # 秘密情報は答えのファイルに保存せず、入れるときに毎回聞く
 SECRETS = [("OPENWEATHERMAP_TOKEN", "OpenWeatherMap の API キー（rism_configs.common。天気の話題で使用）")]
 
+# LLM の種類（robot_config.system_parameters の llm の backends の名前）
+LLM_TYPES = {"openai": "ChatGPT（OpenAI API）", "local": "ローカル LLM（OpenAI 互換のサーバ）"}
+OPENAI_URL = "https://api.openai.com/v1"
+LLM_DOC_WHERE = "robot_config.system_parameters の llm"
+
 
 @dataclass
 class IndyAnswers:
     """Indy で足す答え（indy_answers.json に保存する）"""
     cache_gb: float = 1.0
     values: Optional[Dict[str, str]] = None   # プレースホルダ名 → 値
+    llm_active: str = "openai"                # LLM_TYPES のキー
+    openai_model: str = "gpt-4o-mini"
+    local_llm_url: str = ""                   # 空ならプレースホルダのまま残す（あとで Web UI で書く）
+    local_llm_model: str = "indy-instruct"
+    local_embed_url: str = ""
 
     def __post_init__(self):
         self.values = self.values or {}
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "IndyAnswers":
+        """indy_answers.json の中身から作る（今は使わない項目は無視する）"""
+        names = {f.name for f in fields(cls)}
+        return cls(**{k: v for k, v in data.items() if k in names})
+
+    def llm_summary(self) -> str:
+        if self.llm_active == "openai":
+            return f"{LLM_TYPES['openai']} {self.openai_model}"
+        return f"{LLM_TYPES['local']} {self.local_llm_model} @ {self.local_llm_url or '（URL は未設定）'}"
 
 
 # ---------------------------------------------------------------- compose（Indy 用の追加）
@@ -145,7 +166,30 @@ def ask_indy(p: Prompter, a: Answers, base: IndyAnswers) -> IndyAnswers:
         reply = p.text(f"{label}", base.values.get(name, ""))
         if reply:
             values[name] = reply
-    return IndyAnswers(cache_gb=cache_gb, values=values)
+    llm = ask_llm(p, base)
+    llm.cache_gb, llm.values = cache_gb, values
+    return llm
+
+
+def ask_llm(p: Prompter, base: IndyAnswers) -> IndyAnswers:
+    """LLM の種類とモデル名など（API キーは保存しないので、DB に入れるときに聞く）"""
+    print("\n== LLM（発話を作る）")
+    print(f"両方の設定を {LLM_DOC_WHERE} に入れ、選んだほうを使う（active を書き換えれば切り替えられる）")
+    labels = list(LLM_TYPES.values())
+    label = p.choice("使う LLM", labels, LLM_TYPES.get(base.llm_active, labels[0]))
+    active = next(k for k, v in LLM_TYPES.items() if v == label)
+    openai_model = base.openai_model
+    if active == "openai":
+        openai_model = p.text("ChatGPT のモデル名", base.openai_model)
+    print("ローカル LLM のサーバ（わからなければ Enter で飛ばし、あとで Web UI で書き換える）")
+    local_llm_url = p.text("ローカル LLM の URL（例 http://<ホスト>:8001/v1）", base.local_llm_url)
+    local_llm_model = p.text("ローカル LLM のモデル名", base.local_llm_model)
+    local_embed_url = p.text("ローカルの埋め込み API の URL（例 http://<ホスト>:8002/v1。記憶の検索に使う）",
+                             base.local_embed_url)
+    if active == "local" and not local_llm_url:
+        print("  ※ ローカル LLM の URL が空です。あとで Web UI で書くまで、ロボットは発話を作れません")
+    return IndyAnswers(llm_active=active, openai_model=openai_model, local_llm_url=local_llm_url,
+                       local_llm_model=local_llm_model, local_embed_url=local_embed_url)
 
 
 def ask_answers(p: Prompter, output_root: Path) -> Answers:
@@ -161,10 +205,6 @@ def ask_answers(p: Prompter, output_root: Path) -> Answers:
 
 
 # ---------------------------------------------------------------- DB への投入
-
-def llm_host(a: Answers) -> str:
-    return urlparse(a.llm_url).hostname or ""
-
 
 def fill(text: str, values: Dict[str, str]) -> str:
     for name, value in values.items():
@@ -186,11 +226,46 @@ def remaining_placeholders(paths: List[Path], values: Dict[str, str]) -> Dict[st
 
 
 def robot_values(a: Answers, ia: IndyAnswers) -> Dict[str, str]:
-    values = {"ROBOT_NAME": a.robot_id, "MONGO_HOST": a.robot_host, "MONGO_PORT": str(a.robot_port)}
-    if llm_host(a):
-        values["LLM_HOST"] = llm_host(a)
+    values = {"ROBOT_NAME": a.robot_id, "MONGO_HOST": a.robot_host, "MONGO_PORT": str(a.robot_port),
+              "LLM_ACTIVE": ia.llm_active, "OPENAI_MODEL": ia.openai_model, "LOCAL_LLM_MODEL": ia.local_llm_model}
+    if ia.local_llm_url:
+        values["LOCAL_LLM_URL"] = ia.local_llm_url
+    if ia.local_embed_url:
+        values["LOCAL_EMBED_URL"] = ia.local_embed_url
     values.update(ia.values)
     return values
+
+
+def check_openai_key(key: str) -> Optional[bool]:
+    """OpenAI の API キーを GET /v1/models で確かめる（料金はかからない）。有効なら True、無効なら False、確かめられなければ None"""
+    req = Request(f"{OPENAI_URL}/models", headers={"Authorization": f"Bearer {key}"})
+    try:
+        with urlopen(req, timeout=10):
+            return True
+    except HTTPError as e:
+        return False if e.code in (401, 403) else None
+    except (URLError, OSError):
+        return None
+
+
+def ask_openai_key(p: Prompter, ia: IndyAnswers) -> str:
+    """OpenAI の API キーを聞く（答えのファイルには保存しない）。飛ばしたら空文字"""
+    label = ("OpenAI の API キー（Enter で飛ばす。あとで Web UI で設定できる）" if ia.llm_active == "openai"
+             else "OpenAI の API キー（ChatGPT に切り替えるときに使う。Enter で飛ばす）")
+    while True:
+        key = p.text(label, "").strip()
+        if not key:
+            return ""
+        ok = check_openai_key(key)
+        if ok:
+            print("  API キーを確かめました")
+            return key
+        if ok is None:
+            print("  ※ OpenAI に接続できず、API キーを確かめられませんでした（このまま入れます）")
+            return key
+        print("  API キーが無効です（OpenAI が 401 / 403 を返しました）")
+        if not p.yes("  もう一度入力しますか？（n ならこのキーのまま入れる）", True):
+            return key
 
 
 def plan_robot_data(client, values: Dict[str, str]):
@@ -228,6 +303,14 @@ def setup_indy_data(a: Answers, ia: IndyAnswers, p: Prompter, overwrite: bool) -
     values = robot_values(a, ia)
     robot_client = MongoClient(a.robot_host, a.robot_port, serverSelectionTimeoutMS=5000)
     config_client = MongoClient(a.config_host, a.config_port, serverSelectionTimeoutMS=5000)
+
+    # LLM の API キー（llm の文書を入れるときだけ聞く。答えのファイルには保存しない）
+    has_llm = robot_client["robot_config"]["system_parameters"].count_documents({"name": "llm"}, limit=1) > 0
+    openai_key = ""
+    if not has_llm or overwrite:
+        print(f"\n== LLM: {ia.llm_summary()}")
+        openai_key = ask_openai_key(p, ia)
+    values["OPENAI_API_KEY"] = openai_key
 
     plan = plan_robot_data(robot_client, values)
     robot_set, has_robot, has_common = plan_config_data(config_client, a, values, overwrite)
@@ -284,6 +367,16 @@ def setup_indy_data(a: Answers, ia: IndyAnswers, p: Prompter, overwrite: bool) -
         print("\n次のプレースホルダは置き換えていません。Web UI（各 MongoDB のポート+1）で書き換えてください:")
         for name, where in rest.items():
             print(f"  __{name}__ : {' '.join(where)}")
+    if has_llm and not overwrite:
+        print(f"\nLLM: {LLM_DOC_WHERE} は既にあるため入れていません（上書きは --overwrite）")
+    else:
+        print(f"\nLLM: {ia.llm_summary()}")
+        if not openai_key:
+            print("  OpenAI の API キーは未設定です。ChatGPT を使うときは、Web UI で "
+                  f"{LLM_DOC_WHERE} の config.backends.openai.api_key に書いてください"
+                  "（ロボットは、設定されるまで「LLM の設定をお願いします」と話します）")
+        print(f"  使う LLM を切り替えるときは、{LLM_DOC_WHERE} の config.active を openai / local に書き換え、"
+              "llm_responder・memory・シナリオを起動し直してください")
     return 0
 
 
@@ -328,9 +421,10 @@ def main(argv=None, input_func: Callable[[str], str] = input) -> int:
 
     if args.answers:
         answers_path = Path(args.answers)
-        a = Answers(**json.loads(answers_path.read_text(encoding="utf-8")))
+        a = Answers.from_dict(json.loads(answers_path.read_text(encoding="utf-8")))
         indy_path = answers_path.parent / INDY_ANSWERS
-        ia = IndyAnswers(**json.loads(indy_path.read_text(encoding="utf-8"))) if indy_path.exists() else IndyAnswers()
+        ia = (IndyAnswers.from_dict(json.loads(indy_path.read_text(encoding="utf-8"))) if indy_path.exists()
+              else IndyAnswers())
     else:
         print(__doc__.strip().splitlines()[0] + "\n（Enter で [ ] の中の値を使う）\n")
         a = ask_answers(p, Path(args.output_root))
@@ -338,6 +432,7 @@ def main(argv=None, input_func: Callable[[str], str] = input) -> int:
     answers_path = Path(a.output_dir) / "install_answers.json"
     print("\n== 決めたこと\n" + install.summary(a))
     print(f"  キャッシュ {ia.cache_gb:g} GB")
+    print(f"  LLM      {ia.llm_summary()}")
     for name, value in ia.values.items():
         print(f"  {name:8s} {value}")
     if not args.answers and not p.yes("\nこの内容で進めますか？", True):

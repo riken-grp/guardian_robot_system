@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 # coding: utf-8 -*-
-import os
 import re
 from typing import Any, Callable, Dict, List
 
 from bson import ObjectId
+from pyindy.llm.llm_backend import resolve_api_key
 from pyindy.llm.llm_wrapper import EmbeddingModelWrapper, getValidatedWrapper
 from pymongo.database import Database
 from rclpy.impl.rcutils_logger import RcutilsLogger
@@ -42,15 +42,7 @@ class LlmManager:
             llm_settings["defaults"] if "defaults" in llm_settings else {}
         )
 
-        self.__api_key = (
-            str(os.environ.get("OPENAI_API_KEY"))
-            if "api.openai.com" in self.__url
-            else (
-                llm_settings["api_key"]
-                if "api_key" in llm_settings
-                else "EMPTY"
-            )
-        )
+        self.__api_key = resolve_api_key(self.__url, llm_settings.get("api_key"))
 
         self.llm = getValidatedWrapper(
             self.__url,
@@ -69,10 +61,9 @@ class LlmManager:
             else EmbeddingModelWrapper(
                 emb_settings["embed_api"]["url"],
                 emb_settings["embed_api"]["model"],
-                api_key=(
-                    str(os.environ.get("OPENAI_API_KEY"))
-                    if "api.openai.com" in emb_settings["embed_api"]["url"]
-                    else emb_settings["embed_api"]["api_key"]
+                api_key=resolve_api_key(
+                    emb_settings["embed_api"]["url"],
+                    emb_settings["embed_api"].get("api_key"),
                 ),
             )
         )

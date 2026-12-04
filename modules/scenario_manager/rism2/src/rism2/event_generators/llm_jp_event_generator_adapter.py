@@ -158,14 +158,8 @@ class LlmJPEventGeneratorAdapter(AbstractEventGenerator):
             self._logger.error(
                 f"LlmJPEventGenerator.generate failed: {e}", exc_info=True
             )
-            # Return a fallback event
-            return [
-                {
-                    "type": "action",
-                    "actor": actor,
-                    "speak": {"type": "normal", "option": {"text": "[生成失敗]"}},
-                }
-            ]
+            # 何も返さない（event_generate_handler がリトライし、それでもだめならこのイベントを飛ばす）
+            return []
 
         # Convert generated events back: utterance -> speak
         rism_events = [self._adapt_event_from_reference(ev) for ev in generated_events]

@@ -1,12 +1,12 @@
 #!/usr/bin/env python
 # coding: utf-8 -*-
-import os
 import re
 from typing import List, Dict, Any
 
 from bson import ObjectId
 from bson.errors import InvalidId
 
+from pyindy.llm.llm_backend import FallbackUtterance, resolve_api_key
 from pyindy.llm.llm_wrapper import EmbeddingModelWrapper, getValidatedWrapper
 from pymongo.database import Database
 from rclpy.impl.rcutils_logger import RcutilsLogger
@@ -44,15 +44,7 @@ class LlmRequestManager:
             llm_settings["defaults"] if "defaults" in llm_settings else {}
         )
 
-        self.__api_key = (
-            str(os.environ.get("OPENAI_API_KEY"))
-            if "api.openai.com" in self.__url
-            else (
-                llm_settings["api_key"]
-                if "api_key" in llm_settings
-                else "EMPTY"
-            )
-        )
+        self.__api_key = resolve_api_key(self.__url, llm_settings.get("api_key"))
 
         self.llm = getValidatedWrapper(
             self.__url,
@@ -71,18 +63,27 @@ class LlmRequestManager:
             else EmbeddingModelWrapper(
                 emb_settings["embed_api"]["url"],
                 emb_settings["embed_api"]["model"],
-                api_key=(
-                    str(os.environ.get("OPENAI_API_KEY"))
-                    if "api.openai.com" in emb_settings["embed_api"]["url"]
-                    else emb_settings["embed_api"]["api_key"]
+                api_key=resolve_api_key(
+                    emb_settings["embed_api"]["url"],
+                    emb_settings["embed_api"].get("api_key"),
                 ),
             )
         )
+        # LLM が使えないときに話す定型文（llm の fallback）
+        self.fallback = FallbackUtterance(llm_settings.get("fallback"))
         self.__subs_hist = {"asr": "user", "tts": "assistant"}
         self.__subs_append = {
             "en": {"asr": 'USER:"{utt}"', "tts": 'ROBOT:"{utt}"'},
             "ja": {"asr": "ユーザー:「{utt}」", "tts": "ロボット:「{utt}」"},
         }
+
+    def fallback_text(self) -> str:
+        """
+        直前の生成が設定の誤り（API キーの未設定・キーや残高の誤り・サーバに接続できない）で失敗していれば、
+        話す定型文（ジェスチャーのタグ付き）。話さないときは空文字
+        """
+        text = self.fallback.get(self.llm.last_error)
+        return f"{text} #bowing" if text else ""
 
     @property
     def api_key(self) -> str:

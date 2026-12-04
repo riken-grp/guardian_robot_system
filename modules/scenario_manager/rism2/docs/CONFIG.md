@@ -57,7 +57,7 @@
 | `name_alias` | 表示名 |
 | `action_db` | 動作を書く DB: `host` `port` `dbname`（tBlackBoard）`version`（"1.0" / "2.0"、docs/ACTION_DB_VERSION_ROUTING.md）`col_name`（既定 Actions） |
 | `physical_topic` / `cyber_topic` | 観測を読む DB の `host` `port`（なければ `demo` の host / port） |
-| `llm` | LlmJPEventGenerator が使う LLM: `url` `model` `system_prompt` `defaults`（`temperature` など）`log_db` |
+| `llm` | LlmJPEventGenerator が使う LLM: `system_prompt` `defaults`（`temperature` など）`log_db`。接続設定（`url` `model` `api_key`）は、ロボットDB（`action_db` の host / port）の `robot_config.system_parameters` の `name: "llm"` の `active` の backend から読む（`pyindy.llm.llm_backend`）。その文書が無いときだけ、ここの `url` `model` `api_key` を使う |
 | `internalstate_db` | 内部状態の DB: `host` `port` `dbname` `col_name`（internal_state） |
 | `personality` | ロボットの性格: `first_person`（一人称）`interests`（興味のある話題） |
 

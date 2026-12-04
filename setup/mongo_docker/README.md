@@ -75,11 +75,12 @@ $GUARDIAN_ROBOT_PATH/setup/mongo_docker/setup_mongo.sh
 | ロボットの ID | `ROBOT_NAME` | `robot_list` のキー。ROS のトピック名にも使う。ロボットの `ROBOT_NAME` と同じにする |
 | 表示名 | ロボットの ID の先頭を大文字にしたもの | |
 | デモの ID | `<ロボットID>_demo` | `demo_list` のキー（scenario_launch.sh の `SCENARIO_DEMO`） |
-| LLM サーバの URL | `http://localhost:8001/v1` | 発話を作る LLM サーバ（OpenAI 互換）。ホスト部は標準データの `__LLM_HOST__` にも入る |
-| LLM のモデル名 | indy-instruct | |
 | サンプルのシナリオと知識も入れますか | Y | n なら設定だけ |
 | MongoDB のキャッシュ上限（GB） | 1 | 1 台のサーバで複数動かすときは小さめにする（「設計上の注意」参照） |
-| 埋め込み API のホスト、音声合成サーバのホスト、adintool サーバの IP、音声の送り先の IP、Google 音声認識中継サーバの IP | （なし） | 標準データのプレースホルダに入る（「プレースホルダ」参照）。わからなければ Enter で飛ばし、あとで Web UI で書き換える |
+| 音声合成サーバのホスト、adintool サーバの IP、音声の送り先の IP、Google 音声認識中継サーバの IP | （なし） | 標準データのプレースホルダに入る（「プレースホルダ」参照）。わからなければ Enter で飛ばし、あとで Web UI で書き換える |
+| 使う LLM | 1（ChatGPT（OpenAI API）） | 2 ならローカル LLM（OpenAI 互換のサーバ）。両方の設定を入れ、選んだほうを使う（「LLM の設定」参照） |
+| ChatGPT のモデル名 | gpt-4o-mini | ChatGPT を選んだときだけ聞く |
+| ローカル LLM の URL・モデル名、ローカルの埋め込み API の URL | （なし）、indy-instruct、（なし） | 例 `http://<ホスト>:8001/v1`、`http://<ホスト>:8002/v1`。わからなければ Enter で飛ばし、あとで Web UI で書き換える |
 
 答えを確認して進めると、`deploy/<ロボットID>/` にファイルを作り、次の 2 つのコマンドを表示します。
 
@@ -120,7 +121,9 @@ $GUARDIAN_ROBOT_PATH/setup/mongo_docker/setup_mongo.sh --answers $GUARDIAN_ROBOT
 1. rism2 の設定とサンプル（dry-run で表示 → 確認して書き込み）
    - 設定DB: `rism_configs.rism_config`、`robot_list`、`demo_list`
    - ロボットDB: `demo_configs.scenarios`、`interruption_subscenarios`、`knowledge`（サンプルを入れる場合）
-2. OpenWeatherMap の API キーを聞く（設定DB に `common` が無いときだけ。ファイルには保存しない。Enter で飛ばせる）
+2. API キーを聞く（ファイルには保存しない。Enter で飛ばせる）
+   - OpenAI の API キー（ロボットDB に `robot_config.system_parameters` の `llm` が無いときだけ）。入力したキーは、OpenAI の `GET /v1/models`（料金はかからない）で確かめる
+   - OpenWeatherMap の API キー（設定DB に `common` が無いときだけ）
 3. Indy 用のデータ（表示 → 確認して書き込み）
    - ロボットDB: `default_data/` の標準データ。同じ `_id` のドキュメントがあれば入れません。標準データの内容で上書きしたいときは `--overwrite` を付けます（標準データに無いドキュメントは削除されません）
    - 設定DB: `robot_list` のそのロボットの文書に、`default_data_config/rism_configs.robot_list.json` の項目を追記。`common` が無ければ作る
@@ -180,15 +183,31 @@ Web UI にはログインが無いため、信頼できるネットワーク内�
 |---|---|---|---|
 | `__ROBOT_NAME__` | 自動（ロボットの ID） | ロボットDB `robot_config.system_parameters`、`memory_settings.module_settings` | ロボット名 |
 | `__MONGO_HOST__` / `__MONGO_PORT__` | 自動（ロボットDB のホスト名・ポート） | ロボットDB `robot_config.system_parameters` | MongoDB の接続先 |
-| `__LLM_HOST__` | 自動（「LLM サーバの URL」のホスト部） | ロボットDB `robot_config.system_parameters`（memory / llm_responder） | LLM サーバ（OpenAI 互換 API）のホスト |
-| `__EMBED_HOST__` | 対話 | ロボットDB `robot_config.system_parameters`（memory / llm_responder） | 埋め込み API のホスト |
+| `__LLM_ACTIVE__` / `__OPENAI_MODEL__` | 対話（「使う LLM」「ChatGPT のモデル名」） | ロボットDB `robot_config.system_parameters`（llm） | 使う LLM（`openai` / `local`）、ChatGPT のモデル名 |
+| `__OPENAI_API_KEY__` | DB に入れるときに聞く（`llm` が無いときだけ。ファイルには保存しない。飛ばすと空） | ロボットDB `robot_config.system_parameters`（llm） | OpenAI の API キー |
+| `__LOCAL_LLM_URL__` / `__LOCAL_LLM_MODEL__` / `__LOCAL_EMBED_URL__` | 対話 | ロボットDB `robot_config.system_parameters`（llm） | ローカル LLM の URL・モデル名、埋め込み API の URL |
 | `__TTS_HOST__` | 対話 | ロボットDB `persona.Voice` | 音声合成サーバ（`modules/indy_modules/tts/tts_http_server`）のホスト（`type` が `hoya` のとき使用） |
 | `__ADIN_SERVER__` | 対話 | ロボットDB `robot_config.system_parameters`（asr） | 音声認識の入力（adintool）サーバの IP |
 | `__AUDIO_IP__` | 対話 | ロボットDB `robot_config.system_parameters`（ros_audio_tracker） | 音声の送り先の IP |
 | `__GOOGLE_ASR_SERVER__` | 対話 | 設定DB `rism_configs.robot_list`（`google_asr`） | Google 音声認識中継サーバの IP |
 | `__OPENWEATHERMAP_TOKEN__` | `--answers` で DB に入れるときに聞く（`common` が無いときだけ。ファイルには保存しない） | 設定DB `rism_configs.common` | OpenWeatherMap の API キー（天気の話題で使用） |
 
-Indy 用の答え（キャッシュ上限と、対話で答えたサーバの値）は `deploy/<ロボットID>/indy_answers.json` に保存され、`--answers` で再利用されます。
+Indy 用の答え（キャッシュ上限、LLM の種類・モデル名・URL、対話で答えたサーバの値）は `deploy/<ロボットID>/indy_answers.json` に保存され、`--answers` で再利用されます。API キーは保存しません。
+
+### LLM の設定
+
+LLM の接続設定は、ロボットDB の `robot_config.system_parameters` の `name: "llm"` の文書 1 つにまとめています。llm_responder・memory・シナリオマネージャ（rism2）は、ここから接続設定を読みます。
+
+| 項目 | 内容 |
+|---|---|
+| `config.active` | 使う LLM（`openai` / `local`）。書き換えたら、llm_responder・memory・シナリオを起動し直す |
+| `config.backends.openai` | ChatGPT。`url`・`model`・`api_key`、`embed_api: null`（埋め込みを使わない）、`system_prompt_suffix`（対話の system prompt の後ろに付ける指示。ジェスチャーのタグを付けさせる） |
+| `config.backends.local` | ローカル LLM。`url`・`model`・`api_key`、`embed_api`（埋め込み API の `url`・`model`・`dimensions`） |
+| `config.fallback` | LLM が使えないとき（API キーの未設定、キーや残高の誤り、モデル名の誤り、サーバに接続できない）にロボットが話す定型文（`utterances.not_configured` / `unavailable`）と、話す間隔（`interval_sec`、既定 60 秒） |
+
+- OpenAI の API キーは `config.backends.openai.api_key` の 1 か所だけに書きます。空のときは、環境変数 `OPENAI_API_KEY` を使います。
+- 埋め込みを使わない（`embed_api: null`）ときも、記憶は MongoDB に保存され、新しい順に思い出します。
+- memory・llm_responder の `llm` には、system prompt などの用途ごとの設定だけを書きます。`llm` の文書が無いときだけ、そこに書いた `url`・`model`・`api_key` を使います。
 
 ## 標準データの中身
 
@@ -196,7 +215,7 @@ Indy 用の答え（キャッシュ上限と、対話で答えたサーバの値
 
 | コレクション | 件数 | 内容 |
 |---|---|---|
-| `robot_config.system_parameters` | 8 | 各モジュールのパラメータ（human_tracker / ros_audio_tracker / asr / sensor_tf / memory / llm_responder / gestures_modes / map_server） |
+| `robot_config.system_parameters` | 9 | 各モジュールのパラメータ（human_tracker / ros_audio_tracker / asr / sensor_tf / memory / llm_responder / gestures_modes / map_server）と、LLM の接続設定（llm） |
 | `memory_settings.llm_prompts` / `module_settings` | 44 / 4 | LLM のプロンプト、記憶モジュールの設定 |
 | `persona.Voice` / `ActionPrimitives` | 1 / 66 | 声の設定、ジェスチャーの定義 |
 | `tBlackBoard.internal_state` | 6 | 内部状態の初期値 |

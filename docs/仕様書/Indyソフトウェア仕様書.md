@@ -24,7 +24,7 @@
 |05_indyXe_ssl_system|話者ごとの発話区間の切り出し(音源定位・音源分離・話者ID付与)<br>サーバの50_grsrv_ros_asr(音声認識)の入力を作る。<br>音声認識の結果をasr/meta_dataの形式に変換して配信する(asr_relay_node)。05_indyXe_microphone_arrayの音声を使うため、10_indyXe_mic2sock_16chを使う場合は不要。|ssl_bringup|ssl_system.launch.py|○|
 |10_indyXe_mic2sock_16ch|マイク・スピーカーによるリアルタイム音声通信(mic2sock)<br>※05_indyXe_microphone_arrayとは同時に起動できない。どちらか一方のみ使用すること。|-|-|任意|
 |10_indyXe_robot_sense|以下の機器を起動<br>・胸用LiDAR<br>・頭部用RealSense|rover_tools|robot_sense.launch.py|○|
-|10_indyXe_send_audio_server|スピーカー出力音声の配信(pa_send_audio_server)<br>終了した場合は自動で再起動する。|-|pa_send_audio_server.sh|任意|
+|10_indyXe_send_audio_server|スピーカー出力音声の配信(pa_send_audio_server)<br>終了した場合は自動で再起動する。<br>※~/indy.envの`AUDIO_SEND_DEVICE`(未設定の場合は既定の出力デバイス)のモニターを送る。|-|pa_send_audio_server.sh|任意|
 |20_grs_action_eye|眼球映像操作|robot|eye_launch.py|○|
 |20_grs_action_gesture|ジェスチャー制御|gestures_modes|gestures_modes_ac_launch.py|○|
 |20_grs_action_nav|ナビゲーション操作|robot|nav_smr_launch.py|○|
@@ -42,7 +42,7 @@
 |セッション名|概要|パッケージ|launch|enable登録|
 |---|---|---|---|---|
 |000_zenoh_bridge|zenoh-bridge-ros2dds|-|-|○|
-|30_indyxe_viewer|ロボットの状態表示・操作画面(Webページ)<br>カメラ、バッテリー、シナリオの状態、地図、聞き取った言葉、行動の表示と、移動・発話の操作<br>※~/indy.envの`ROBOT_NAME`のロボットを表示する(アカウントごとに1つ)。1台のサーバマシンの複数のアカウントで起動する場合は、アカウントごとにポート番号(`INDYXE_VIEWER_PORT`)を分ける。|indyxe_viewer|main.py|任意|
+|30_indyxe_viewer|ロボットの状態表示・操作画面(Webページ)<br>カメラ、バッテリー、シナリオの状態、地図、聞き取った言葉、行動の表示と、移動・発話の操作<br>※~/indy.envの`ROBOT_NAME`のロボットを表示する(アカウントごとに1つ)。1台のサーバマシンの複数のアカウントで起動する場合は、アカウントごとにポート番号(`INDYXE_VIEWER_PORT`)を分ける。`main.py`に追加で渡すオプションは`INDYXE_VIEWER_OPTS`で指定する。|indyxe_viewer|main.py|任意|
 |50_grsrv_asr|音声認識(関連機能を複数起動)|asr|all_asr_launch.py|○|
 |50_grsrv_db_management|データベース管理|db_management|db_management.launch.py|○|
 |50_grsrv_human_tracker|人物検出・追跡|human_tracker|human_tracker.launch.py|○|

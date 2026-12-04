@@ -9,6 +9,7 @@ from typing import cast
 
 import rclpy
 from pyindy.llm.embed_db import OpenAiEmbedDB
+from pyindy.llm.llm_backend import apply_llm_config, load_llm_config, resolve_api_key
 from pyindy.mongo import ActionManager, CyberDBWriter
 from pymongo import MongoClient, ReturnDocument
 from rclpy import qos
@@ -77,6 +78,8 @@ class LlmResponderNode(Node):
             )
         # Load all memory settings from DB
         self.mem_params = get_default_params(params)
+        # LLM の接続設定（robot_config.system_parameters の llm）。あれば各プロセスの設定より優先する
+        apply_llm_config(self.mem_params, load_llm_config(db_server), dialogue=True)
         debug_msgs = self.mem_params["debug_msgs"]
         self.logger.set_level(LS.DEBUG if debug_msgs else LS.INFO)
 
@@ -98,6 +101,9 @@ class LlmResponderNode(Node):
         llm_data["robot_name"] = self.mem_params["robot_name"]
         llm_data["robot_alias"] = self.mem_params["robot_alias"]
 
+        # 埋め込みを使わない（embed_api が空）ときは、索引（chromadb）を作らない
+        emb_settings = None
+        self.mem_params["embed_db"] = None
         if "embed_api" in self.mem_params and self.mem_params["embed_api"]:
 
             emb_settings = self.mem_params["embed_api"]
@@ -110,7 +116,7 @@ class LlmResponderNode(Node):
                     self.mem_params["embed_api"]["db_url"],
                     self.mem_params["embed_api"]["db_port"],
                     emb_settings["url"],
-                    emb_settings["api_key"],
+                    resolve_api_key(emb_settings["url"], emb_settings.get("api_key")),
                     emb_settings["model"],
                     emb_settings["dimensions"],
                 )
@@ -125,7 +131,7 @@ class LlmResponderNode(Node):
                 self.mem_params["embed_db"] = OpenAiEmbedDB.createFromPath(
                     embeddb_loc,
                     emb_settings["url"],
-                    emb_settings["api_key"],
+                    resolve_api_key(emb_settings["url"], emb_settings.get("api_key")),
                     emb_settings["model"],
                     emb_settings["dimensions"],
                 )

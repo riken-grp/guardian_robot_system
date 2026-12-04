@@ -77,8 +77,9 @@ uv run python tools/install.py
 | MongoDB を動かすユーザー | 1001:1001 | uid:gid。データのディレクトリはこのユーザーの持ち物にする |
 | フォルダ | deploy | compose ファイルと `install_answers.json` を置く（git に入れない）。ロボットごとに分けるなら `deploy/robot2` など |
 | ロボットの ID・表示名・デモの ID | `robot<番号>` | robot_list・demo_list に入れる。デモの ID（既定 `<ロボットID>_demo`）は main.py の `--demo` |
-| LLM の URL・モデル | localhost:8001/v1、indy-instruct | 発話を作る LLM サーバ（OpenAI 互換） |
 | サンプルを入れるか | はい | `samples/` のシナリオと知識。いいえなら設定だけ |
+
+LLM の接続設定（url・model・api_key）は、ロボットDB の `robot_config.system_parameters` の `llm` に置く（[CONFIG.md](docs/CONFIG.md) の `llm`）。Indy では `setup/mongo_docker/setup_mongo.sh` が入れる。
 
 MongoDB を起動する（設定DB とロボット1 を同じサーバに置いた場合）。インストーラが最後に、そのとおりのコマンドを出す:
 
@@ -118,8 +119,7 @@ uv run python tools/install.py --answers deploy/install_answers.json
 `tools/setup_db.py` は、インストーラが中で使うもの。直接使うこともできる。
 
 ```bash
-uv run python tools/setup_db.py --host db.example.local --scenario-port 9110 --robot-id robot1 \
-  --llm-url http://llm.example.local:8001/v1 --llm-model <モデル名> --dry-run   # 何を入れるか確認
+uv run python tools/setup_db.py --host db.example.local --scenario-port 9110 --robot-id robot1 --dry-run   # 何を入れるか確認
 ```
 
 - 設定DB（`--config-host` `--config-port`、既定 9100）の `rism_configs` に rism_config・robot_list・demo_list を入れる
