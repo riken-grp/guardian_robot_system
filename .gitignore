@@ -15,7 +15,7 @@ modules/module_launch/enable/*
 # mic2sock(Rust)のビルド結果
 modules/indy_modules/mic2sock/mic2sock_shim.rs/target/
 
-# 認識モデル(サーバ手順書「8. recognitionノードの設定」で配置、または自動でダウンロード)
+# 認識モデル(サーバ手順書「8. 画像認識(recognition)の準備」で配置、または自動でダウンロード)
 ros2_ws/*.pth
 ros2_ws/*.pkl
 ros2_ws/*.joblib

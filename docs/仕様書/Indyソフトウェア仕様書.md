@@ -1,5 +1,15 @@
 # Indyソフトウェア仕様書
 
+本書は、Indyのソフトウェア構成、マシン間の通信、MongoDBのデータ構成を示す。関連する資料を以下に示す。
+
+|資料|内容|
+|---|---|
+|[Indyシステム構成図.drawio](Indyシステム構成図.drawio)|システム構成図(ハードウェアから各機能が動くまでの流れ。draw.ioで開く)|
+|[Indyハードウェア仕様書.md](Indyハードウェア仕様書.md)|ロボット本体の機器構成、背面パネル、充電|
+|[amr_ros_driver仕様書.md](amr_ros_driver仕様書.md)|ローバのドライバ(amr_ros_driver)のROSインターフェース|
+|[modules/module_launch/README.md](../../modules/module_launch/README.md)|起動スクリプトの詳細|
+|[modules/scenario_manager/rism2/docs/](../../modules/scenario_manager/rism2/docs/)|シナリオマネージャ(rism2)のしくみ、シナリオの書き方、観測イベントの形|
+
 ## 1. ソフトウェア構成
 
 各システム(Indy、robodj)で使用するマシンについては、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「1. 概要」を参照すること。  
@@ -7,7 +17,7 @@
 「enable登録」列は、各マシンの構築手順書の「起動スクリプトの準備」で一括起動の対象(`enable`フォルダ)に登録するかを示す。  
 ○: 標準で登録する、任意: 必要な場合のみ登録する、不要(自動起動): 登録しなくても自動で起動される
 
-### ① ロボット搭載マシン
+### 1.1. ロボット搭載マシン
 
 |セッション名|概要|パッケージ|launch|enable登録|
 |---|---|---|---|---|
@@ -37,7 +47,7 @@
 
 ※ローバのドライバ(amr_ros_driver。02_indyXe_rover_baseで起動)は、本リポジトリにソースコードが含まれない。ノード名とROSのインターフェースは、別紙[amr_ros_driver仕様書.md](amr_ros_driver仕様書.md)を参照すること。
 
-### ② サーバマシン
+### 1.2. サーバマシン
 
 |セッション名|概要|パッケージ|launch|enable登録|
 |---|---|---|---|---|
@@ -52,7 +62,7 @@
 |50_grsrv_ros_asr|音声認識(話者付き)・形態素解析|ssl_bringup|ssl_server.launch.py|○|
 |50_grsrv_vad_for_camera|話者情報(位置、音量、発話状態など)の配信|human_tracker|at_for_outside_camera.launch.py|任意|
 
-### ③ robodj
+### 1.3. robodj
 
 robodjは、Indyとは別のロボットシステム(2台のロボットによる会話システム)である。Indyを動かすだけであれば不要。
 
@@ -78,7 +88,7 @@ robodjは、Indyとは別のロボットシステム(2台のロボットによ�
 |MongoDB|サーバマシン上のMongoDB(Docker)に接続する。MongoDBは2種類ある。<br>・設定DB(全ロボット共通、既定のポート9100): シナリオマネージャと、ロボット側の一部のモジュール(pyindyの`load_robot_settings`を使うもの)が、`RISM_CONFIG_HOST`、`RISM_CONFIG_PORT`(未設定の場合は`MONGO_URI`、9100)で接続する。<br>・ロボットDB(ロボットごと、既定のポートはロボットN台目が9100+10×N): 各マシンが`MONGO_URI`、`MONGO_PORT`で接続する。シナリオマネージャは、設定DBに書かれた接続先で接続する。<br>MongoDBはレプリカセットとして動作する。Web UI(構築時に選択した場合)は、MongoDBのポート番号+1で開く。|
 |時刻同期|サーバマシンがNTPサーバ(chrony)となり、他のマシンはサーバマシンに時刻同期する。|
 
-別のマシン(rviz用のマシンなど)からROSトピックにアクセスする場合の設定は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「4.1. マシン間のROS通信(zenoh)」を参照すること。
+別のマシン(rviz用のマシンなど)からROSトピックにアクセスする場合の設定は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「8.1. マシン間のROS通信(zenoh)」を参照すること。
 
 ## 3. MongoDBのデータ構成
 
@@ -94,12 +104,12 @@ MongoDBは、全ロボット共通の設定DBと、ロボットごとのロボ�
 |||`memory_settings`|LLMのプロンプトなど|
 |||`persona`|姿勢(ジェスチャー)の定義、音声の設定|
 
-Web UI(構築時に選択した場合)は、MongoDBのポート番号+1で開く([Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「5.1. MongoDBでのパラメータ設定」参照)。
+Web UI(構築時に選択した場合)は、MongoDBのポート番号+1で開く([Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「6.1. MongoDBでのパラメータ設定」参照)。
 
 ### 3.1. パラメータ
 `robot_config.system_parameters`の各Documentと、それを読み込むモジュール(パッケージ)の対応を以下に示す。  
 設定可能なパラメータについては、各モジュールのREADME参照。  
-変更手順は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「5.1. MongoDBでのパラメータ設定」を参照すること。
+変更手順は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「6.1. MongoDBでのパラメータ設定」を参照すること。
 
 |Document(`name`の値)|読み込むモジュール|
 |---|---|
@@ -120,7 +130,7 @@ Web UI(構築時に選択した場合)は、MongoDBのポート番号+1で開く
 
 シナリオマネージャ(`modules/scenario_manager/rism2`)が読み書きするコレクションを以下に示す。  
 シナリオマネージャは、起動時に設定DBの`rism_configs`を読み、そこに書かれた接続先からシナリオ(`demo_configs`)を読み、ロボットDBの`tBlackBoard`を通じてロボットに動作を指示する。  
-シナリオの追加手順は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「5.2. 新規シナリオの追加」を参照すること。  
+シナリオの追加手順は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「6.2. 新規シナリオの追加」を参照すること。  
 詳細は、rism2の以下の文書を参照すること。
 
 |文書|内容|

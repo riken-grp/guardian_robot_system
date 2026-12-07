@@ -3,29 +3,30 @@
 > **注意**  
 > ロボット搭載マシンは、サーバマシン上のMongoDBに接続して動作する。  
 > 本手順の前に、[サーバマシン構築.md](サーバマシン構築.md)の「5. MongoDBの構築」を実施し、MongoDBを構築しておくこと。  
-> 「6. 環境変数設定」で設定する`MONGO_URI`、`MONGO_PORT`には、構築したMongoDBの値を使用する。
+> 「5. 環境変数設定」で設定する`MONGO_URI`、`MONGO_PORT`には、構築したMongoDBの値を使用する。
 
-本手順は、前半(1〜2章)の**自動インストール**と、後半(3〜9章)の**手動設定**に分かれる。  
-1章の一括インストールを実行したあと、**3章以降の手動設定を必ず実施すること**。
+本手順は、0章のネットワーク接続のあと、1章の**一括インストール(自動)**と、2〜8章の**手動設定**を順に行う。  
+1章の一括インストールを実行したあと、**2章以降の手動設定を必ず実施すること**。  
+一括インストールで実行される内容(手動でインストールする場合の手順)は、末尾の「A. 一括インストールの内容」にまとめている。
 
 |章|内容|実施方法|
 |---|---|---|
 |0. ロボットへのアクセス|ネットワーク(Wi-Fi)の接続|手動|
 |1. 一括インストール|パッケージ・ライブラリのインストール|自動(`install_robot_packages.sh`)|
-|2. 一括インストールの内容|1. で実行される内容(手動で行う場合の参考)|1. を実行した場合は不要|
-|3. 時刻同期設定(chrony)|同期先(サーバマシン)の設定|手動|
-|4. Avahi設定|ネットワークインタフェースの設定|手動|
-|5. CANインターフェースの起動時自動設定|/etc/rc.local の作成|手動|
-|6. 環境変数設定|~/indy.env、~/.bashrc|手動|
-|7. ソフトウェアのビルド|colcon build|手動|
-|8. 起動スクリプトの準備|シンボリックリンク、起動スクリプトの登録、動作確認|手動|
-|9. 地図の作成|SLAM による地図の作成と配置|手動|
+|2. 時刻同期設定(chrony)|同期先(サーバマシン)の設定|手動|
+|3. Avahi設定|ネットワークインタフェースの設定|手動|
+|4. CANインターフェースの起動時自動設定|/etc/rc.local の作成|手動|
+|5. 環境変数設定|~/indy.env、~/.bashrc|手動|
+|6. ソフトウェアのビルド|colcon build|手動|
+|7. 起動スクリプトの準備|シンボリックリンク、起動スクリプトの登録、動作確認|手動|
+|8. 地図の作成|SLAM による地図の作成と配置|手動|
+|A. 一括インストールの内容|1. で実行される内容(手動で行う場合の参考)|1. を実行した場合は不要|
 
 ## 0. ロボットへのアクセス(ネットワーク接続)
 
 ロボット搭載マシンを操作するため、はじめにロボット搭載マシンをネットワーク(Wi-Fi)に接続する。  
 接続方法は、次の①(ディスプレイをつないでGUIで設定)か②(有線LANでssh接続して設定)のどちらかとする。  
-背面パネルの端子の位置は[Indyハードウェア仕様書.md](../仕様書/Indyハードウェア仕様書.md)の「背面パネル」を参照。
+背面パネルの端子の位置は[Indyハードウェア仕様書.md](../仕様書/Indyハードウェア仕様書.md)の「2. 背面パネル」を参照。
 
 ### ① ディスプレイをつないでGUIで設定する
 
@@ -80,11 +81,10 @@
 以降の手順は、ロボット搭載マシンの端末(①)か、ssh接続した端末(②)で実施する。  
 ※確認したIPアドレスは、サーバマシンからロボット搭載マシンへの接続などで使用する。
 
-# 前半: 自動インストール
 
 ## 1. 一括インストール
 
-パッケージ・ライブラリのインストールは、`setup/robot/install_robot_packages.sh`で一括して実行する(実行される内容は「2. 一括インストールの内容」を参照)。
+パッケージ・ライブラリのインストールは、`setup/robot/install_robot_packages.sh`で一括して実行する(実行される内容は「A. 一括インストールの内容」を参照)。
 
 1. 以下のコマンドを実行し、guardian_robot_systemリポジトリをクローンして、一括インストールを実行する。
    ```
@@ -102,189 +102,9 @@
 2. 最後に「インストールが完了しました」と表示されることを確認する。  
    ※確認で問題が見つかった場合は`[WARN]`が表示される。表示に従って該当の手順を実行し直す。
 
-3. 続けて、「後半: 手動設定」(3〜9章)を実施する。
+3. 続けて、2〜8章の手動設定を順に実施する。
 
-## 2. 一括インストールの内容
-
-「1. 一括インストール」で実行される内容である。**1. を実行した場合、本章の作業は不要。**  
-スクリプトを使わずに手動でインストールする場合や、一部だけをインストールする場合(robodjなど)に参照する。  
-※本章のコマンドの`$GUARDIAN_ROBOT_PATH`は、guardian_robot_systemのパスに読み替える(環境変数は「6. 環境変数設定」で設定するため、本章の時点では未設定)。
-
-### 2.1. 基本パッケージのインストール
-
-1. 以下のコマンドを実行し、システムを最新の状態に更新する。
-   ```
-   sudo apt update
-   sudo apt upgrade -y
-   ```
-
-2. 以下のコマンドを実行し、各種パッケージをインストールする。
-   ```
-   sudo apt install -y vim
-   sudo apt install -y openssh-server 
-   sudo apt install -y git
-   sudo apt install -y net-tools
-   sudo apt install -y tmux
-   sudo apt install -y ffmpeg
-   sudo apt install -y can-utils
-   sudo apt install -y python3-pip python3-dev build-essential libasound2-dev
-   ```
-
-### 2.2. ROS2のインストール
-
-1. 以下のコマンドを実行し、ROS2リポジトリを追加する。
-   ```
-   sudo apt update && sudo apt install -y curl gnupg lsb-release
-   sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
-   echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(source /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
-   ```
-
-2. 以下のコマンドを実行し、ROS2をインストールする。
-   ```
-   sudo apt update
-   sudo apt install -y ros-humble-desktop
-   sudo apt install -y ros-dev-tools
-   ```
-
-3. 以下のコマンドを実行し、ROS2関連パッケージをインストールする。
-   ```
-   sudo apt install -y ros-humble-navigation2
-   sudo apt install -y ros-humble-image-transport-plugins
-   sudo apt install -y ros-humble-xacro
-   sudo apt install -y ros-humble-image-proc
-   sudo apt install -y ros-humble-rmw-cyclonedds-cpp
-   sudo apt install -y ros-humble-urdf-launch
-   sudo apt install -y ros-humble-pcl-ros
-   sudo apt install -y ros-humble-moveit ros-humble-moveit-configs-utils ros-humble-moveit-kinematics ros-humble-moveit-simple-controller-manager
-   sudo apt install -y ros-humble-diagnostic-updater
-   sudo apt install -y ros-humble-laser-proc
-   sudo apt install -y ros-humble-realsense2-camera
-   sudo apt install -y ros-humble-slam-toolbox
-   sudo apt install -y ros-humble-teleop-twist-keyboard
-   ```
-
-   ※MoveItは`ros-humble-moveit*`のようなワイルドカードで指定しないこと。不要なパッケージ(moveit_task_constructor、moveit_py、-dbgsymなど)まで入り、moveit_task_constructorとmoveit_pyのファイルが衝突してaptが壊れる。
-
-4. 以下のコマンドを実行し、Pythonライブラリをインストールする。
-   ```
-   pip install "numpy==1.24.4" "opencv-python<4.12" open3d
-   ```
-
-   ※numpyは`1.24.4`、opencv-pythonは`4.12`未満を指定すること。
-
-### 2.3. zenoh-bridge-ros2ddsのインストール
-
-ROSの通信はマシン内に限定しているため、サーバマシンなど別のマシンとのROS通信はzenoh-bridge-ros2ddsで中継する。  
-別のマシン(rviz用のマシンなど)からROSトピックにアクセスする場合の設定は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「4.1. マシン間のROS通信(zenoh)」を参照。
-
-1. 以下のコマンドを実行し、zenohのaptリポジトリを追加する。
-   ```
-   sudo mkdir -p /etc/apt/keyrings
-   curl -fsSL https://download.eclipse.org/zenoh/debian-repo/zenoh-public-key | sudo gpg --dearmor --yes --output /etc/apt/keyrings/zenoh-public-key.gpg
-   echo "deb [signed-by=/etc/apt/keyrings/zenoh-public-key.gpg] https://download.eclipse.org/zenoh/debian-repo/ /" | sudo tee /etc/apt/sources.list.d/zenoh.list > /dev/null
-   ```
-
-2. 以下のコマンドを実行し、zenoh-bridge-ros2dds 1.9.0をインストールする。
-   ```
-   sudo apt update
-   sudo apt install -y zenoh-bridge-ros2dds=1.9.0
-   sudo apt-mark hold zenoh-bridge-ros2dds
-   ```
-
-   ※1.10.0以降はglibc 2.38以上(Ubuntu 24.04以降)が必要なため、Ubuntu 22.04ではインストールできない。  
-   　`apt upgrade`で更新されないよう、`apt-mark hold`でバージョンを固定している。
-
-3. 以下のコマンドを実行し、インストールされたことを確認する。
-   ```
-   zenoh-bridge-ros2dds --version
-   ```
-
-### 2.4. chronyのインストール
-
-同期先の設定は「3. 時刻同期設定(chrony)」で行う。
-
-1. 以下のコマンドを実行し、chronyをインストールする。
-   ```
-   sudo apt install -y chrony
-   sudo systemctl enable chrony
-   ```
-
-### 2.5. mic2sock環境構築
-
-1. 以下のコマンドを実行し、Rust環境を構築する。
-   ```
-   curl https://sh.rustup.rs -sSf | sh
-   sudo apt install -y cargo
-   ```
-
-2. 以下のコマンドを実行し、JACK関連ライブラリをインストールする。
-   ```
-   sudo apt install -y jackd
-   sudo apt install -y libjack-jackd2-dev
-   ```
-
-### 2.6. Avahiのインストール
-
-ネットワークインタフェースの設定は「4. Avahi設定」で行う。
-
-1. 以下のコマンドを実行し、Avahiをインストールする。
-   ```
-   sudo apt install -y avahi-daemon
-   sudo apt install -y avahi-utils
-   ```
-
-### 2.7. pyindyのインストール
-
-1. 以下のコマンドを実行し、pyindy(各モジュールが共通で使用するPythonライブラリ)をインストールする。
-   ```
-   cd <guardian_robot_systemのパス>/modules/pyindy
-   pip3 install .
-   ```
-
-### 2.8. chat_monitorの準備(Node.js)
-
-会話ログ配信(chat_monitor)はNode.jsで動作する。chat_monitor(30_chat_monitor)は標準で起動する。
-
-1. 以下のコマンドを実行し、Node.js(LTS版)をインストールする。
-   ```
-   sudo apt install -y nodejs npm
-   sudo npm install -g n
-   sudo n lts
-   sudo apt purge -y nodejs npm
-   exec $SHELL -l
-   node --version
-   ```
-
-2. 以下のコマンドを実行し、chat_monitorが使用するライブラリをインストールする。
-   ```
-   cd $GUARDIAN_ROBOT_PATH/modules/indy_modules/chat_monitor
-   npm install mongodb express deepl-node
-   ```
-
-### 2.9. シナリオマネージャ(rism2)の準備(uv)
-
-1. 以下のコマンドを実行し、シナリオマネージャ(rism2)を動かすためのuvと依存パッケージをインストールする。  
-   ※シナリオマネージャは、ロボット搭載マシンで`~/module_launch/scenario_launch.sh`により起動し、ホスト上でuvを使って動作する(起動方法は[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「2.5. シナリオの起動」を参照)。  
-   ※rism2はPython 3.10で動作確認している(pyindyが`numpy==1.24.4`固定のため、Python 3.12ではビルドできない)。`.python-version`で3.10を指定しているため、Ubuntu 22.04のpython3(3.10)が使われる。python3が3.10以外の場合は、uvがPython 3.10を自動でダウンロードする。  
-   ※依存パッケージ(pyindy経由のchromadb、onnxruntime、scipyなど)をダウンロードするため、インターネット接続と時間が必要。未実行の場合も、初回の`scenario_launch.sh`で自動でインストールされる。
-   ```
-   curl -LsSf https://astral.sh/uv/install.sh | sh
-   ```
-
-   新しいターミナルを開き、以下を実行する。
-   ```
-   uv --version
-   cd $GUARDIAN_ROBOT_PATH/modules/scenario_manager/rism2
-   uv sync
-   ```
-
-   ※シナリオマネージャは、サーバマシンの設定DB(既定のポート9100)とロボットDB(e.g. 9110)に接続する。ロボット搭載マシンから両方のポートに到達できること。
-
-# 後半: 手動設定
-
-「1. 一括インストール」の後に、以下を順に実施する。
-
-## 3. 時刻同期設定(chrony)
+## 2. 時刻同期設定(chrony)
 
 ロボット搭載マシンは、サーバマシンをNTPサーバとして時刻同期する(NTPクライアントとして設定する)。  
 ※先に[サーバマシン構築.md](サーバマシン構築.md)の「1. 時刻同期設定(NTPサーバ)」を実施しておくこと。
@@ -326,7 +146,7 @@ ROSの通信はマシン内に限定しているため、サーバマシンな�
       サーバマシンがインターネット上のNTPサーバに接続できない環境では、サーバマシンが同期できず、時刻を配信しない。この場合は、サーバマシンの/etc/chrony/chrony.confに`local stratum 10`を追加し、`sudo systemctl restart chrony`を実行する(サーバマシン自身の時計を基準に時刻を配信する設定)。
    3. ロボット搭載マシンからサーバマシンのUDP 123番ポートに届くか。サーバマシンでファイアウォール(ufw)を有効にしている場合は、`sudo ufw allow 123/udp`で許可する。
 
-## 4. Avahi設定
+## 3. Avahi設定
 
 Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local`で名前解決できるようにする。  
 設定するネットワークインタフェースはマシンごとに異なるため、マシンごとに確認して設定すること。
@@ -360,7 +180,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    avahi-resolve -n <本マシンのホスト名>.local
    ```
 
-## 5. CANインターフェースの起動時自動設定
+## 4. CANインターフェースの起動時自動設定
 
 1. /etc/rc.localを作成し、以下の内容を記述する。
    ```
@@ -388,7 +208,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
 
 ※アーム・首のモータのゼロ点設定やCAN IDの変更、LiDARのIPアドレス変更は、ハードウェア設定ツール([tools/other_tools/README.md](../../tools/other_tools/README.md))で行う。
 
-## 6. 環境変数設定
+## 5. 環境変数設定
 
 ビルドや起動スクリプトは環境変数を参照するため、ビルドより先に本設定を行うこと。
 
@@ -416,7 +236,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    |ROS_DOMAIN_ID|ROS_DOMAIN_ID(サーバマシンと同じ値を設定)|
    |ZENOH_PORT|zenohのポート番号(7447以外を使う場合のみ。サーバマシンと同じ値を設定)|
 |ZENOH_LISTEN|zenohで待ち受けるIPアドレス(待ち受けるネットワークを限定する場合のみ。未設定の場合は全インタフェース`0.0.0.0`)|
-   |STATION_POSE|充電ステーションでドッキングしているときの位置と向き(`"x y yaw"`。x、yは地図の座標[m]、yawは向き[rad])<br>`20_set_poseangle_to_station.sh`はこの位置を初期位置に設定し、`40_goto_home.sh`、`40_goto_home_and_charge.sh`はこの位置から向きの方向へ0.5m進んだ位置(ホーム)へ移動する。<br>※「9. 地図の作成」の後に設定する。空の場合、これらのスクリプトはエラーで終了する。|
+   |STATION_POSE|充電ステーションでドッキングしているときの位置と向き(`"x y yaw"`。x、yは地図の座標[m]、yawは向き[rad])<br>`20_set_poseangle_to_station.sh`はこの位置を初期位置に設定し、`40_goto_home.sh`、`40_goto_home_and_charge.sh`はこの位置から向きの方向へ0.5m進んだ位置(ホーム)へ移動する。<br>※「8. 地図の作成」の後に設定する。空の場合、これらのスクリプトはエラーで終了する。|
    |SLACK_WEBHOOK_URL|レスキューモードの通知先のSlack Webhook URL(通知する場合のみ。空の場合は通知しない)|
    |DEEPL_API_KEY|DeepLのAPIキー(chat_monitorで自動翻訳を使う場合のみ)|
    |MIC_ARRAY_DEVICE|マイクアレイのALSA入力デバイス名(`plughw:CARD=RASPZX16ch,DEV=0`以外の場合のみ)<br>※デバイス名は`arecord -L`で確認できる。|
@@ -448,7 +268,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    . "$HOME/.cargo/env"
    ```
 
-   ※ビルド結果(install/local_setup.bash)は「7. ソフトウェアのビルド」の後に読み込まれるようになる。
+   ※ビルド結果(install/local_setup.bash)は「6. ソフトウェアのビルド」の後に読み込まれるようになる。
 
 4. 以下のコマンドを実行して設定を反映し、環境変数が設定されていることを確認する。
    ```
@@ -458,7 +278,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
 
    ※起動スクリプトは、tmuxが起動した時点の環境変数を引き継ぐ。後から~/indy.envを変更した場合は、`~/module_launch/kill_sessions.sh`で全セッションを停止して`tmux kill-server`を実行し、新しいターミナルから起動し直すこと。
 
-## 7. ソフトウェアのビルド
+## 6. ソフトウェアのビルド
 
 1. 以下のコマンドを実行し、ビルドする。
    ```
@@ -471,7 +291,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    source ~/.bashrc
    ```
 
-## 8. 起動スクリプトの準備
+## 7. 起動スクリプトの準備
 
 起動スクリプト(module_launch)と運用ツール(tools/bin)は、迷わず実行できるよう、ホームディレクトリにシンボリックリンクを作成して使用する。  
 ※コピーではなくシンボリックリンクを作成すること。各スクリプトはリポジトリ内の`enable`フォルダを参照するため、コピーした先の`enable`に登録したスクリプトは起動されない。
@@ -496,7 +316,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    ```
 
 3. 以下のコマンドを実行し、一括起動するスクリプトを`enable`フォルダに登録する(標準の組み合わせ)。  
-   各スクリプトの概要は、[Indyソフトウェア仕様書.md](../仕様書/Indyソフトウェア仕様書.md)の「1. ソフトウェア構成」の「① ロボット搭載マシン」を参照。
+   各スクリプトの概要は、[Indyソフトウェア仕様書.md](../仕様書/Indyソフトウェア仕様書.md)の「1. ソフトウェア構成」の「1.1. ロボット搭載マシン」を参照。
    ```
    cd ~/module_launch/enable
    ln -s ../available/000_zenoh_bridge.sh .
@@ -528,25 +348,25 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    ※05_indyXe_microphone_arrayは、ALSAの入力デバイス`plughw:CARD=RASPZX16ch,DEV=0`を使用する。異なる場合は~/indy.envの`MIC_ARRAY_DEVICE`で指定する。
 
 4. ホームディレクトリで以下のコマンドを実行し、登録したスクリプトが一括起動されることを確認する。  
-   起動・終了の詳細は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「2. 起動手順」「3. 終了手順」を参照。
+   起動・終了の詳細は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「3. 起動手順」「5. 終了手順」を参照。
    ```
    cd ~
    module_launch/module_launch.sh
    module_launch/check_sessions.sh
    ```
 
-   ※初めての環境で動かす場合は、既定の地図(GRPの環境用)では自己位置推定・ナビゲーションが正しく動かない。「9. 地図の作成」で地図を作成・配置すること。
+   ※初めての環境で動かす場合は、既定の地図(GRPの環境用)では自己位置推定・ナビゲーションが正しく動かない。「8. 地図の作成」で地図を作成・配置すること。
 
 5. ブラウザで`http://<ロボット搭載マシンのホスト名>:3000/`を開き、会話ログ(chat_monitor)が表示されることを確認する。  
    ※chat_monitorは、MongoDBの接続先として~/indy.envの`MONGO_URI`、`MONGO_PORT`を使用する。  
    ※ポート番号はchat_monitorの`config_server.js`の`display_port`で変更できる。
 
-## 9. 地図の作成
+## 8. 地図の作成
 
 自己位置推定(AMCL)とナビゲーションは、MongoDBの`map_server`パラメータで指定した地図を使用する。  
 既定の地図(`grp_space.yaml`)はGRPの環境用のため、初めての環境で動かす場合は、SLAMで地図を作成し、worldパッケージに配置してから使用する。
 
-### 9.1. SLAMの起動
+### 8.1. SLAMの起動
 
 1. 以下のコマンドを実行し、起動中のセッションをすべて停止する。  
    ※SLAM用のlaunchは、ローバのドライバ・LiDAR・rover_wrapperなども自分で起動する。通常の起動スクリプト(01_indyXe_rover_sense、02_indyXe_rover_baseなど)と同時に起動すると、ノードが重複して正しく動かない。  
@@ -571,10 +391,10 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
 
    ※起動スクリプトの`03_indyXe_slam_toolbox`は、名前に反して地図を作成するものではない(作成済みの地図での自己位置推定とナビゲーションを起動する)。地図の作成には使用しないこと。
 
-### 9.2. rvizでの地図の確認
+### 8.2. rvizでの地図の確認
 
 1. 以下のコマンドを実行し、rvizを起動する。  
-   ※ロボット搭載マシンにディスプレイがない場合は、別のマシンから起動する。別のマシンでは、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「4.1. マシン間のROS通信(zenoh)」の設定を行い、`export ROBOT_NAME=<ロボット名>`を設定してから`$GUARDIAN_ROBOT_PATH/tools/bin/60_rviz.sh`を実行する。
+   ※ロボット搭載マシンにディスプレイがない場合は、別のマシンから起動する。別のマシンでは、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「8.1. マシン間のROS通信(zenoh)」の設定を行い、`export ROBOT_NAME=<ロボット名>`を設定してから`$GUARDIAN_ROBOT_PATH/tools/bin/60_rviz.sh`を実行する。
    ```
    60_rviz.sh
    ```
@@ -584,9 +404,9 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
 2. 地図(Map)、LiDARの点群(LaserScan)、ロボットのモデル(RobotModel)が表示されることを確認する。  
    ※地図が表示されない場合は、別のターミナルで`ros2 topic list | grep map`を実行し、`/map`が配信されていることを確認する。
 
-3. 「9.3. キーボードでの操作」でロボットを動かしながら、地図が広がっていくことを確認する。
+3. 「8.3. キーボードでの操作」でロボットを動かしながら、地図が広がっていくことを確認する。
 
-### 9.3. キーボードでの操作
+### 8.3. キーボードでの操作
 
 1. 別のターミナルで以下のコマンドを実行し、キーボード操作を起動する。  
    ※`/<ロボット名>/rover/cmd_vel`に速度指令を送る。速度はteleop_twist_keyboardの既定値(並進0.5m/s、回転1.0rad/s)で始まるため、地図の作成中は`z`キーで速度を下げてから動かすとよい。
@@ -594,7 +414,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    33_teleop_keyboard.sh
    ```
 
-   ※「8. 起動スクリプトの準備」で~/binに個別にリンクを作成した場合は、`ln -s $GUARDIAN_ROBOT_PATH/tools/bin/33_teleop_keyboard.sh ~/bin/`でリンクを追加する。
+   ※「7. 起動スクリプトの準備」で~/binに個別にリンクを作成した場合は、`ln -s $GUARDIAN_ROBOT_PATH/tools/bin/33_teleop_keyboard.sh ~/bin/`でリンクを追加する。
 
    |キー|動作|
    |---|---|
@@ -614,7 +434,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    ※急な回転は地図のずれの原因になるため、回転はゆっくり行う。  
    ※一周して開始位置付近に戻ると、ループの閉じ込みにより地図のずれが補正される。
 
-### 9.4. 地図の保存
+### 8.4. 地図の保存
 
 地図は、SLAMが動いている間に保存する。9.1でSLAMを起動したターミナルと、9.3のキーボード操作のターミナルは、`Ctrl+C`で終了せずにそのまま残しておく。
 
@@ -638,7 +458,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
 3. 地図を保存できたら、キーボード操作のターミナル(9.3)とSLAMのターミナル(9.1)で、それぞれ`Ctrl+C`を押して終了する。  
    ※地図の作成中、rover_wrapperが`~/config/rover_pose.txt`に新しい地図での現在位置を書き込んでいる。SLAMの終了後にロボットを動かさなければ、次の起動時にその位置から自己位置推定を始める。
 
-### 9.5. 地図の配置
+### 8.5. 地図の配置
 
 1. 以下のコマンドを実行し、保存した地図をworldパッケージの`map`フォルダにコピーする。
    ```
@@ -654,7 +474,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    ```
 
 3. ロボットDBのMongoDB管理画面で、`robot_config`/`system_parameters`の`map_server`のDocumentを開き、以下の通り変更して保存する。  
-   操作方法は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「5.1. MongoDBでのパラメータ設定」を参照。
+   操作方法は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「6.1. MongoDBでのパラメータ設定」を参照。
 
    |parameter名|設定値|
    |---|---|
@@ -672,7 +492,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
 
    ※作成例は`world/map/grp_keepout.pgm`、`grp_keepout.yaml`を参照。
 
-### 9.6. 新しい地図での動作確認
+### 8.6. 新しい地図での動作確認
 
 1. ロボットを、SLAMを終了した位置に置いたまま(または地図の原点に置き直して)、以下のコマンドを実行して起動する。
    ```
@@ -709,3 +529,180 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
 5. 新しい地図では座標が変わるため、地図の座標を使う設定(充電ステーションの位置、~/indy.envの`STATION_POSE`、シナリオで指定している移動先など)は、新しい地図の座標に合わせて変更すること。  
    ※Goal Poseで移動させた(または手で置いた)ロボットが目的の位置にある状態で`ros2 topic echo --once /<ロボット名>/rover/pose`を実行すると、その位置の座標を確認できる。  
    　`STATION_POSE`のyaw[rad]は、表示された`orientation`の`z`、`w`から`2*atan2(z, w)`で求める(e.g. `z: -0.707`、`w: 0.707`の場合は`-1.5708`)。
+
+
+## A. 一括インストールの内容
+
+「1. 一括インストール」で実行される内容である。**1. を実行した場合、本章の作業は不要。**  
+スクリプトを使わずに手動でインストールする場合や、一部だけをインストールする場合(robodjなど)に参照する。  
+※本章のコマンドの`$GUARDIAN_ROBOT_PATH`は、guardian_robot_systemのパスに読み替える(環境変数は「5. 環境変数設定」で設定するため、本章の時点では未設定)。
+
+### A.1. 基本パッケージのインストール
+
+1. 以下のコマンドを実行し、システムを最新の状態に更新する。
+   ```
+   sudo apt update
+   sudo apt upgrade -y
+   ```
+
+2. 以下のコマンドを実行し、各種パッケージをインストールする。
+   ```
+   sudo apt install -y vim
+   sudo apt install -y openssh-server 
+   sudo apt install -y git
+   sudo apt install -y net-tools
+   sudo apt install -y tmux
+   sudo apt install -y ffmpeg
+   sudo apt install -y can-utils
+   sudo apt install -y python3-pip python3-dev build-essential libasound2-dev
+   ```
+
+### A.2. ROS2のインストール
+
+1. 以下のコマンドを実行し、ROS2リポジトリを追加する。
+   ```
+   sudo apt update && sudo apt install -y curl gnupg lsb-release
+   sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
+   echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(source /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+   ```
+
+2. 以下のコマンドを実行し、ROS2をインストールする。
+   ```
+   sudo apt update
+   sudo apt install -y ros-humble-desktop
+   sudo apt install -y ros-dev-tools
+   ```
+
+3. 以下のコマンドを実行し、ROS2関連パッケージをインストールする。
+   ```
+   sudo apt install -y ros-humble-navigation2
+   sudo apt install -y ros-humble-image-transport-plugins
+   sudo apt install -y ros-humble-xacro
+   sudo apt install -y ros-humble-image-proc
+   sudo apt install -y ros-humble-rmw-cyclonedds-cpp
+   sudo apt install -y ros-humble-urdf-launch
+   sudo apt install -y ros-humble-pcl-ros
+   sudo apt install -y ros-humble-moveit ros-humble-moveit-configs-utils ros-humble-moveit-kinematics ros-humble-moveit-simple-controller-manager
+   sudo apt install -y ros-humble-diagnostic-updater
+   sudo apt install -y ros-humble-laser-proc
+   sudo apt install -y ros-humble-realsense2-camera
+   sudo apt install -y ros-humble-slam-toolbox
+   sudo apt install -y ros-humble-teleop-twist-keyboard
+   ```
+
+   ※MoveItは`ros-humble-moveit*`のようなワイルドカードで指定しないこと。不要なパッケージ(moveit_task_constructor、moveit_py、-dbgsymなど)まで入り、moveit_task_constructorとmoveit_pyのファイルが衝突してaptが壊れる。
+
+4. 以下のコマンドを実行し、Pythonライブラリをインストールする。
+   ```
+   pip install "numpy==1.24.4" "opencv-python<4.12" open3d
+   ```
+
+   ※numpyは`1.24.4`、opencv-pythonは`4.12`未満を指定すること。
+
+### A.3. zenoh-bridge-ros2ddsのインストール
+
+ROSの通信はマシン内に限定しているため、サーバマシンなど別のマシンとのROS通信はzenoh-bridge-ros2ddsで中継する。  
+別のマシン(rviz用のマシンなど)からROSトピックにアクセスする場合の設定は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「8.1. マシン間のROS通信(zenoh)」を参照。
+
+1. 以下のコマンドを実行し、zenohのaptリポジトリを追加する。
+   ```
+   sudo mkdir -p /etc/apt/keyrings
+   curl -fsSL https://download.eclipse.org/zenoh/debian-repo/zenoh-public-key | sudo gpg --dearmor --yes --output /etc/apt/keyrings/zenoh-public-key.gpg
+   echo "deb [signed-by=/etc/apt/keyrings/zenoh-public-key.gpg] https://download.eclipse.org/zenoh/debian-repo/ /" | sudo tee /etc/apt/sources.list.d/zenoh.list > /dev/null
+   ```
+
+2. 以下のコマンドを実行し、zenoh-bridge-ros2dds 1.9.0をインストールする。
+   ```
+   sudo apt update
+   sudo apt install -y zenoh-bridge-ros2dds=1.9.0
+   sudo apt-mark hold zenoh-bridge-ros2dds
+   ```
+
+   ※1.10.0以降はglibc 2.38以上(Ubuntu 24.04以降)が必要なため、Ubuntu 22.04ではインストールできない。  
+   　`apt upgrade`で更新されないよう、`apt-mark hold`でバージョンを固定している。
+
+3. 以下のコマンドを実行し、インストールされたことを確認する。
+   ```
+   zenoh-bridge-ros2dds --version
+   ```
+
+### A.4. chronyのインストール
+
+同期先の設定は「2. 時刻同期設定(chrony)」で行う。
+
+1. 以下のコマンドを実行し、chronyをインストールする。
+   ```
+   sudo apt install -y chrony
+   sudo systemctl enable chrony
+   ```
+
+### A.5. mic2sock環境構築
+
+1. 以下のコマンドを実行し、Rust環境を構築する。
+   ```
+   curl https://sh.rustup.rs -sSf | sh
+   sudo apt install -y cargo
+   ```
+
+2. 以下のコマンドを実行し、JACK関連ライブラリをインストールする。
+   ```
+   sudo apt install -y jackd
+   sudo apt install -y libjack-jackd2-dev
+   ```
+
+### A.6. Avahiのインストール
+
+ネットワークインタフェースの設定は「3. Avahi設定」で行う。
+
+1. 以下のコマンドを実行し、Avahiをインストールする。
+   ```
+   sudo apt install -y avahi-daemon
+   sudo apt install -y avahi-utils
+   ```
+
+### A.7. pyindyのインストール
+
+1. 以下のコマンドを実行し、pyindy(各モジュールが共通で使用するPythonライブラリ)をインストールする。
+   ```
+   cd <guardian_robot_systemのパス>/modules/pyindy
+   pip3 install .
+   ```
+
+### A.8. chat_monitorの準備(Node.js)
+
+会話ログ配信(chat_monitor)はNode.jsで動作する。chat_monitor(30_chat_monitor)は標準で起動する。
+
+1. 以下のコマンドを実行し、Node.js(LTS版)をインストールする。
+   ```
+   sudo apt install -y nodejs npm
+   sudo npm install -g n
+   sudo n lts
+   sudo apt purge -y nodejs npm
+   exec $SHELL -l
+   node --version
+   ```
+
+2. 以下のコマンドを実行し、chat_monitorが使用するライブラリをインストールする。
+   ```
+   cd $GUARDIAN_ROBOT_PATH/modules/indy_modules/chat_monitor
+   npm install mongodb express deepl-node
+   ```
+
+### A.9. シナリオマネージャ(rism2)の準備(uv)
+
+1. 以下のコマンドを実行し、シナリオマネージャ(rism2)を動かすためのuvと依存パッケージをインストールする。  
+   ※シナリオマネージャは、ロボット搭載マシンで`~/module_launch/scenario_launch.sh`により起動し、ホスト上でuvを使って動作する(起動方法は[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「3.4. シナリオの起動」を参照)。  
+   ※rism2はPython 3.10で動作確認している(pyindyが`numpy==1.24.4`固定のため、Python 3.12ではビルドできない)。`.python-version`で3.10を指定しているため、Ubuntu 22.04のpython3(3.10)が使われる。python3が3.10以外の場合は、uvがPython 3.10を自動でダウンロードする。  
+   ※依存パッケージ(pyindy経由のchromadb、onnxruntime、scipyなど)をダウンロードするため、インターネット接続と時間が必要。未実行の場合も、初回の`scenario_launch.sh`で自動でインストールされる。
+   ```
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   新しいターミナルを開き、以下を実行する。
+   ```
+   uv --version
+   cd $GUARDIAN_ROBOT_PATH/modules/scenario_manager/rism2
+   uv sync
+   ```
+
+   ※シナリオマネージャは、サーバマシンの設定DB(既定のポート9100)とロボットDB(e.g. 9110)に接続する。ロボット搭載マシンから両方のポートに到達できること。

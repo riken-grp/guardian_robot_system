@@ -1,6 +1,6 @@
 #!/bin/bash
 # ロボット搭載マシンに必要なパッケージを一括でインストールする
-# （docs/手順書/indy_ロボット搭載マシン構築.md の「1. 一括インストール」。内容は同「2. 一括インストールの内容」）
+# （docs/手順書/indy_ロボット搭載マシン構築.md の「1. 一括インストール」。内容は同「A. 一括インストールの内容」）
 #
 #   ./install_robot_packages.sh                  既定の手順をすべて実行する
 #   ./install_robot_packages.sh pyindy check     指定した手順だけ実行する（手順名は --help を参照）
@@ -9,10 +9,10 @@
 # 何度実行してもよい。
 #
 # 以下は本スクリプトでは行わない。手順書に従って設定する。
-#   - chrony の同期先（3. 時刻同期設定）
-#   - Avahi のインタフェース（4. Avahi設定）
-#   - /etc/rc.local の CAN 設定（5. CANインターフェースの起動時自動設定）
-#   - ~/indy.env と ~/.bashrc（6. 環境変数設定）
+#   - chrony の同期先（2. 時刻同期設定）
+#   - Avahi のインタフェース（3. Avahi設定）
+#   - /etc/rc.local の CAN 設定（4. CANインターフェースの起動時自動設定）
+#   - ~/indy.env と ~/.bashrc（5. 環境変数設定）
 #   - ビルド（7）、起動スクリプトの登録（8）
 set -euo pipefail
 
@@ -88,10 +88,10 @@ EOF
 }
 
 # ---------------------------------------------------------------
-# 2.1. 基本パッケージ
+# A.1. 基本パッケージ
 # ---------------------------------------------------------------
 step_base() {
-  log "2.1. 基本パッケージ"
+  log "A.1. 基本パッケージ"
   sudo apt-get update
   sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
   apt_install vim openssh-server git net-tools tmux ffmpeg can-utils \
@@ -101,7 +101,7 @@ step_base() {
 }
 
 # ---------------------------------------------------------------
-# 2.2. ROS2
+# A.2. ROS2
 # ---------------------------------------------------------------
 ros2_key() {
   sudo curl -fsSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
@@ -109,7 +109,7 @@ ros2_key() {
 }
 
 step_ros2() {
-  log "2.2. ROS2 Humble"
+  log "A.2. ROS2 Humble"
   add_apt_repo "ROS2" 'packages\.ros\.org/ros2/' /etc/apt/sources.list.d/ros2.list \
     "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo "$UBUNTU_CODENAME") main" \
     ros2_key
@@ -141,15 +141,15 @@ step_ros2() {
 }
 
 # ---------------------------------------------------------------
-# 2.2. ROS2 の手順4（Python ライブラリ）
+# A.2. ROS2 の手順4（Python ライブラリ）
 # ---------------------------------------------------------------
 step_python() {
-  log "2.2. Python ライブラリ"
+  log "A.2. Python ライブラリ"
   pip3 install "$NUMPY_SPEC" "$OPENCV_SPEC" open3d
 }
 
 # ---------------------------------------------------------------
-# 2.3. zenoh-bridge-ros2dds
+# A.3. zenoh-bridge-ros2dds
 # ---------------------------------------------------------------
 zenoh_key() {
   sudo mkdir -p /etc/apt/keyrings
@@ -158,7 +158,7 @@ zenoh_key() {
 }
 
 step_zenoh() {
-  log "2.3. zenoh-bridge-ros2dds ${ZENOH_VERSION}"
+  log "A.3. zenoh-bridge-ros2dds ${ZENOH_VERSION}"
   add_apt_repo "zenoh" 'download\.eclipse\.org/zenoh/debian-repo' /etc/apt/sources.list.d/zenoh.list \
     "deb [signed-by=/etc/apt/keyrings/zenoh-public-key.gpg] https://download.eclipse.org/zenoh/debian-repo/ /" \
     zenoh_key
@@ -168,19 +168,19 @@ step_zenoh() {
 }
 
 # ---------------------------------------------------------------
-# 2.4. chrony
+# A.4. chrony
 # ---------------------------------------------------------------
 step_chrony() {
-  log "2.4. chrony"
+  log "A.4. chrony"
   apt_install chrony
   sudo systemctl enable chrony
 }
 
 # ---------------------------------------------------------------
-# 2.5. mic2sock（Rust、JACK）
+# A.5. mic2sock（Rust、JACK）
 # ---------------------------------------------------------------
 step_mic2sock() {
-  log "2.5. mic2sock（Rust、JACK）"
+  log "A.5. mic2sock（Rust、JACK）"
   if [ ! -x "$HOME/.cargo/bin/rustup" ]; then
     curl https://sh.rustup.rs -sSf | sh -s -- -y
   fi
@@ -193,27 +193,27 @@ step_mic2sock() {
 }
 
 # ---------------------------------------------------------------
-# 2.6. Avahi
+# A.6. Avahi
 # ---------------------------------------------------------------
 step_avahi() {
-  log "2.6. Avahi"
+  log "A.6. Avahi"
   apt_install avahi-daemon avahi-utils
 }
 
 # ---------------------------------------------------------------
-# 2.7. pyindy
+# A.7. pyindy
 # ---------------------------------------------------------------
 step_pyindy() {
-  log "2.7. pyindy"
+  log "A.7. pyindy"
   # numpy、opencv-python は step_python と同じ版を指定する
   pip3 install "$NUMPY_SPEC" "$OPENCV_SPEC" "$REPO/modules/pyindy"
 }
 
 # ---------------------------------------------------------------
-# 2.8. Node.js と chat_monitor
+# A.8. Node.js と chat_monitor
 # ---------------------------------------------------------------
 step_node() {
-  log "2.8. Node.js（LTS）と chat_monitor"
+  log "A.8. Node.js（LTS）と chat_monitor"
   if [ ! -x /usr/local/bin/node ]; then
     apt_install nodejs npm
     sudo npm install -g n
@@ -226,7 +226,7 @@ step_node() {
 }
 
 # ---------------------------------------------------------------
-# 2.9. uv とシナリオマネージャ（rism2）
+# A.9. uv とシナリオマネージャ（rism2）
 # ---------------------------------------------------------------
 uv_bin() {
   if [ ! -x "$HOME/.local/bin/uv" ]; then
@@ -236,7 +236,7 @@ uv_bin() {
 }
 
 step_rism2() {
-  log "2.9. uv とシナリオマネージャ（rism2）"
+  log "A.9. uv とシナリオマネージャ（rism2）"
   local uv
   uv=$(uv_bin)
   "$uv" --version
@@ -266,14 +266,14 @@ EOF
   fi
   cat <<'EOF'
 
-インストールが完了しました。続けて、手順書の「後半: 手動設定」を順に実施してください。
-  3. 時刻同期設定（/etc/chrony/chrony.conf の同期先）
-  4. Avahi設定（/etc/avahi/avahi-daemon.conf のインタフェース）
-  5. CANインターフェースの起動時自動設定（/etc/rc.local）
-  6. 環境変数設定（~/indy.env、~/.bashrc）
-  7. ソフトウェアのビルド
-  8. 起動スクリプトの準備
-  9. 地図の作成
+インストールが完了しました。続けて、手順書の2〜8章(手動設定)を順に実施してください。
+  2. 時刻同期設定（/etc/chrony/chrony.conf の同期先）
+  3. Avahi設定（/etc/avahi/avahi-daemon.conf のインタフェース）
+  4. CANインターフェースの起動時自動設定（/etc/rc.local）
+  5. 環境変数設定（~/indy.env、~/.bashrc）
+  6. ソフトウェアのビルド
+  7. 起動スクリプトの準備
+  8. 地図の作成
 EOF
 }
 
