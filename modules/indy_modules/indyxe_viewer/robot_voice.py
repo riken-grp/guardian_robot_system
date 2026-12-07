@@ -1,6 +1,6 @@
 """ロボットの発話 (Actions の speak) を, このサーバで音声合成してブラウザで再生できるようにする
 
-ロボットの rosTTS (Indy の blr/robot) は合成した音声をスピーカーで鳴らすだけで ROS には流さないので,
+ロボットの rosTTS (robot パッケージ) は合成した音声をスピーカーで鳴らすだけで ROS には流さないので,
 同じ声の設定 (persona.Voice の voice_params) を使ってこちらでも合成する.
 rosTTS が発話を始めた (status が is_playing になった) ときにブラウザへ知らせ, 音声は
 GET /robot_voice/{id} で渡す. 待ち (waiting) のうちに合成を始めて遅れを減らす.

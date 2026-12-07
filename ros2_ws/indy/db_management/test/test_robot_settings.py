@@ -39,6 +39,6 @@ def test_region_checker(monkeypatch):
     c = rc.RecognitionAvailableRegionChecker()
     assert c.is_in((1, 1)) == (True, "hall")
     assert c.is_in((3, 1)) == (False, None)
-    # indy3e: no regions -> everywhere
+    # no regions -> everywhere
     monkeypatch.setattr(rc, "load_config", lambda: {})
     assert rc.RecognitionAvailableRegionChecker().is_in((99, 99)) == (True, None)

@@ -6,9 +6,9 @@ RISM2 supports two different action database formats (Version 1.0 and Version 2.
 
 ## Version Formats
 
-### Version 1.0 Format (Legacy)
+### Version 1.0 Format
 
-Used by older robot configurations. Includes timestamp fields and uses the `command` field for action names.
+Used when the robot's `action_db.version` is 1.0. Includes timestamp fields and uses the `command` field for action names.
 
 ```json
 {
@@ -32,9 +32,9 @@ Used by older robot configurations. Includes timestamp fields and uses the `comm
 - Includes `last_update` field (initially "never")
 - Default condition: `{"type": "none"}`
 
-### Version 2.0 Format (Current)
+### Version 2.0 Format
 
-Used by newer robot configurations. Simplified format without timestamps.
+Used when the robot's `action_db.version` is 2.0. Simplified format without timestamps.
 
 ```json
 {

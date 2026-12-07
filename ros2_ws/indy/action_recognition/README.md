@@ -14,11 +14,10 @@ This package requires ROS2 Humble and Python 3.10+.
     ```
 2.  **Install Python dependencies:**
     ```bash
-    # From your workspace root
-    rosdep install --from-paths src --ignore-src -r -y
-    pip install -r src/indy/mdr/action_recognition/requirements.txt # (Assuming requirements.txt exists with joblib, lightgbm, numpy, pyyaml, scikit-learn, opencv-python, etc.)
+    # From the workspace root ($GUARDIAN_ROBOT_PATH/ros2_ws)
+    rosdep install --from-paths indy --ignore-src -r -y
+    pip install joblib lightgbm numpy pyyaml scikit-learn opencv-python
     ```
-    *(Note: A `requirements.txt` file does not currently exist. You might need to create one based on the `pip install` commands used during refactoring, e.g., `joblib`, `lightgbm`, `numpy`, `pyyaml`, `scikit-learn`, `opencv-python`.)*
 3.  **Build the workspace:**
     ```bash
     # From your workspace root
@@ -188,8 +187,8 @@ pip install lightgbm pyyaml &&
 rm -rf build install log && 
 colcon build --packages-select common_msgs recognition_msgs action_recognition && 
 source install/setup.bash && 
-pip install -e /workspace/indy/mdr/action_recognition && 
-cd /workspace/indy/mdr/action_recognition && 
+pip install -e /workspace/indy/action_recognition && 
+cd /workspace/indy/action_recognition && 
 mkdir -p models data/processed && 
 python3 -c "import joblib; joblib.dump({}, 'models/hand_waving_model.joblib'); joblib.dump({}, 'models/looking_at_model.joblib'); joblib.dump({}, 'models/wheelchair_model.joblib')" && 
 python3 -m pytest"

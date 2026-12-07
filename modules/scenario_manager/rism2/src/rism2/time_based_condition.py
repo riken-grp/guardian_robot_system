@@ -48,7 +48,7 @@ class TimeBasedCondition:
         except ValueError:
             raise ValueError(f"Invalid time_based type: {condition_data.get('type')}")
 
-        # once制御: 一度発動したら再発動させない（デフォルト: False で後方互換性維持）
+        # once制御: 一度発動したら再発動させない（デフォルト: False）
         self.once = condition_data.get("once", False)
         self._triggered = False
         self._trigger_time: Optional[datetime] = None
@@ -315,6 +315,6 @@ class TimeBasedCondition:
             return f"TimeBasedCondition(unknown type: {self.type})"
 
 
-# ヘルパー関数（後方互換性のため）
+# ヘルパー関数
 
 

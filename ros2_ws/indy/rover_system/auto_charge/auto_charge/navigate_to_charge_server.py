@@ -29,12 +29,12 @@ class NavigateToChargeServer(Node):
         # None until the first rover/battery message (0.0 would look like charging)
         self.battery_current = None
         self.docking_start_time = None
-        # Overall timeout [s] until charging starts (docking took up to 112 s on indy1e)
+        # Overall timeout [s] until charging starts (docking took up to 112 s on a robot unit)
         self.docking_timeout = self.declare_parameter('docking_timeout', 180.0).value
         # Timeout [s] for the docking process to start (charging station not found)
         self.docking_start_wait_timeout = self.declare_parameter('docking_start_wait_timeout', 10.0).value
         # Charging must continue this long [s] before it counts: the contacts can
-        # touch for a moment while auto_charge is still moving (indy1e, 2026-11-16)
+        # touch for a moment while auto_charge is still moving (2026-11-16)
         self.charge_confirm_time = self.declare_parameter('charge_confirm_time', 3.0).value
         # After auto_charge has stopped, charging must still continue this long [s]
         self.charge_settle_time = self.declare_parameter('charge_settle_time', 2.0).value

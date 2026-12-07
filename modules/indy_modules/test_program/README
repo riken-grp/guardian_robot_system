@@ -42,7 +42,7 @@ Format of the entries is as follows:
 
 {
     _id: ObjectId('67a5be1d7345e7223451a479'),
-    robot: 'indy1',
+    robot: '<robot name>',
     test: 'hw-ttyusb0',
     host: 'example.local',
     type: 'DEVPERMS',

@@ -84,8 +84,7 @@
 
 設定DB の `rism_configs.rism_config` は RISM の設定（上の表）。ロボット側のプログラムの設定は、
 `robot_list` のそのロボットの文書と `common` に書く（ロボット側は pyindy の `load_robot_settings` で設定DB から読む）。
-古い構成では、各ロボットの DB に同じ名前の `rism_configs.rism_config` があり、ロボット側の設定を書いていた。
-今はそこを読まないので、残っていれば `robot_list` と `common` に移してから片付ける。
+各ロボットの DB の `rism_configs.rism_config` は読まない。
 
 ## デモの設定（`demo_list`）
 

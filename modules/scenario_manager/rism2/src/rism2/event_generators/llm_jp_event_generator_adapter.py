@@ -42,7 +42,7 @@ class LlmJPEventGeneratorAdapter(AbstractEventGenerator):
             raise
 
         # Create actor mapping for scenario adapter
-        # In RISM2, event["actor"] is the robot_id (e.g., "robot1", "indy3e")
+        # In RISM2, event["actor"] is the robot_id (e.g., "robot1")
         # Create identity mapping: actor_id -> robot_id
         actor_mapping = {
             robot_id: robot_id for robot_id in config.get("robots", {}).keys()

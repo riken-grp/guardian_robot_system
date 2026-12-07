@@ -404,7 +404,7 @@ class ActionHandler:
         return resumed_id
 
     def _navigation_setting(self, name: str, default: float) -> float:
-        """navigation_* の設定（以前の resumed_navigation_* の名前でもよい）"""
+        """navigation_* の設定（別名 resumed_navigation_* でもよい）"""
         config = self.interpreter.executor_config
         return config.get(f"navigation_{name}", config.get(f"resumed_navigation_{name}", default))
 

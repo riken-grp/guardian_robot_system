@@ -131,7 +131,6 @@ Web UI(構築時に選択した場合)は、MongoDBのポート番号+1で開く
 |[ARCHITECTURE.md](../../modules/scenario_manager/rism2/docs/ARCHITECTURE.md)|しくみ(処理の流れ、読み書きするDB、割り込みの決まり、`current_state`)|
 |[ACTION_DB_VERSION_ROUTING.md](../../modules/scenario_manager/rism2/docs/ACTION_DB_VERSION_ROUTING.md)|`Actions`のv1.0/v2.0の形|
 
-※旧シナリオマネージャ(rism)が使っていたロボットDBの`rism_configs`/`scenarios`、`interruption_subscenarios`、`interaction_subscenarios`は使用しない。  
 ※シナリオ切り替え用のWeb UI(`modules/indy_modules/scenario_switchboard`)を使うと、ロボットDBの`demo_configs`/`scenarios`、`interruption_subscenarios`の`status`(`active`/`inactive`)を一覧から切り替えられる。起動方法は[README](../../modules/indy_modules/scenario_switchboard/README.md)を参照。
 
 #### rism_configs/rism_config(設定DB)
@@ -231,7 +230,7 @@ Web UI(構築時に選択した場合)は、MongoDBのポート番号+1で開く
 |priority|同時に条件が合ったときの選ばれやすさと、割り込みの実行順(大きいほど優先)|
 |resume_after|終了後の戻り方<br>(`resume`: 元のシナリオの続きから(既定)、`terminate`: 元のシナリオを終えて`next_scenarios`へ、`next_event`: 割り込まれたイベントの残りを飛ばして次のイベントから、`restart`: 割り込まれたイベントをやり直す)|
 |important|重要フラグ<br>(`true`: 移動中でもナビゲーションを止めて実行し、`interruption_probability`にかかわらず必ず発動する)|
-|force_interrupt|旧形式。`important`と同じ意味として読む|
+|force_interrupt|`important`の別名(`important`と同じ意味)|
 |navigation_interrupt_mode|移動中の扱い(`parallel`: 移動を続ける、`suspend_and_resume`: 移動を止め、終了後に送り直す、`wait_completion`: 移動の終了を待つ)|
 |navigation_wait_timeout|`wait_completion`で移動の終了を待つ時間[秒]|
 |ignore_after_activated|発動後のクールタイム[秒]|

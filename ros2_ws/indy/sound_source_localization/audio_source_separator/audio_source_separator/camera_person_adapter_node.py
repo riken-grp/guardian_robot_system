@@ -50,7 +50,7 @@ class CameraPersonAdapterNode(Node):
         self.declare_parameter('persons_frame', '')             # fallback if header has no frame_id
         self.declare_parameter('min_distance', 0.2)             # m, in the output x-y plane
         self.declare_parameter('max_distance', 5.0)             # m
-        self.declare_parameter('camera_hfov_deg', 90.0)         # horizontal FOV of the color camera (indy3e: 2*atan(640/644) = 89.6 deg)
+        self.declare_parameter('camera_hfov_deg', 90.0)         # horizontal FOV of the color camera (2*atan(640/644) = 89.6 deg)
         self.declare_parameter('fov_margin_deg', 5.0)           # LiDAR tracks this close to the FOV edge are dropped
         self.declare_parameter('camera_timeout', 1.0)           # s; camera persons older than this are ignored (merge)
         self.declare_parameter('lidar_match_distance', 0.5)     # m; LiDAR track this close to a camera person is dropped

@@ -68,7 +68,7 @@ SETTINGS: Dict[str, Any] = {
 # 設定ではなく、起動時に組み立てるもの（検査しない）
 NOT_SETTINGS = {"_id", "robots", "robot_list", "demo", "demo_list"}
 
-# 以前の名前（新しい名前で読む）
+# 設定項目の別名（右の名前として読む）
 RENAMED = {
     ("executor", "resumed_navigation_quick_fail_sec"): "navigation_quick_fail_sec",
     ("executor", "resumed_navigation_resends"): "navigation_resends",

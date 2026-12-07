@@ -2,7 +2,7 @@
 time_utils.py - タイムゾーン対応のユーティリティモジュール
 
 タイムゾーン設定を一元管理し、timezone-aware な datetime を提供する。
-デフォルトは system モードで、既存の動作と後方互換性を維持する。
+デフォルトは system モード（システムのタイムゾーン）。
 
 Usage:
     from rism2.time_utils import now, configure_timezone

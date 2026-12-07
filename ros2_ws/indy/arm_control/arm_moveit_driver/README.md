@@ -59,7 +59,7 @@ ros2 launch arm_moveit_driver bringup_arm_moveit_driver.launch.py
     - `<ROBOT_NAME>_body_link` : 胴体基準（前 +x、左 +y、上 +z）。取り付け位置で腕基準に変換する
     - 上記以外 : 拒否
   - 腕の取り付け位置と干渉判定の箱は `amr_description/urdf/arm_mount.yaml` で定義する（amr.xacro と共有。**現在は仮値**）。
-    このファイルまたは arm_motor_control.yaml を読めない場合、手先位置指令は無効になる（関節角指令は従来どおり動く）。
+    このファイルまたは arm_motor_control.yaml を読めない場合、手先位置指令は無効になる（関節角指令は動く）。
   - 関節角は arm_motor_control.yaml の gain の大きさで実角度に換算して IK を解く（実角度 = |gain| × 関節角指令。gain が ±1.0 なら換算なし）。
   - 胴体干渉は目標姿勢でのみ判定する。移動途中の干渉、反対側の腕・頭との干渉は判定しない。
 
@@ -100,7 +100,7 @@ ros2 launch arm_moveit_driver bringup_arm_moveit_driver.launch.py
 - 経由点付き手先位置指令(euler_way_and_end_pose)
   - header.frame_id 基準の経由点→終点の位置を入力して、モータを回転させる。way_vector / end_vector は無視される。
   - 経由点・終点とも解がある場合のみ、経由点、終点の順に関節角指令を出す（終点の IK は経由点の解を初期値にする）。
-  - 注意: arm_motor_control は新しい joint_trajectory を受けると実行中の指令を打ち切るため、経由点を通過する保証はない（従来からの挙動）。
+  - 注意: arm_motor_control は新しい joint_trajectory を受けると実行中の指令を打ち切るため、経由点を通過する保証はない。
   - 例は右腕・胴体基準。
   ```
   ros2 topic pub -1 /$ROBOT_NAME/right_arm/euler_way_and_end_pose flamingo_grp_msgs/msg/EulerWayEndPoseStamped "header:

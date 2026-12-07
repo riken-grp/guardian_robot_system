@@ -369,7 +369,7 @@ CHECK
     # scikit-learn-extra はメンテ停止済み。numpy2/sklearn 最新で失敗しうる
     pipo scikit-learn-extra
 
-    # jupyter (jupyter_contrib_nbextensions は notebook>=7 非対応のため廃止)
+    # jupyter (jupyter_contrib_nbextensions は notebook>=7 非対応のため入れない)
     pipi ipython notebook ipywidgets bqplot
 
     pipi blinker --ignore-installed

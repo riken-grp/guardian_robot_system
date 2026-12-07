@@ -38,7 +38,7 @@ MONGO_IMAGE = "mongo:8.0.34"
 MONGO_EXPRESS_IMAGE = "mongo-express:1.0.2-20-alpine3.19"
 DBGATE_IMAGE = "dbgate/dbgate:7.3.3"
 REPLICA_SET = "rs0"
-LEGACY_CONFIG_PORT = 9000  # 古い RISM の設定DB
+LEGACY_CONFIG_PORT = 9000  # 設定DB には使わないポート
 CONFIG_PORT = 9100
 
 

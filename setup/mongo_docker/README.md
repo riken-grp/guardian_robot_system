@@ -172,8 +172,6 @@ Web UI にはログインが無いため、信頼できるネットワーク内�
 - それぞれのサーバにフォルダごとコピーし、表示されたコマンドでデータディレクトリを作ってから、そのフォルダの中で `docker compose up -d` を実行します（`.env` に `COMPOSE_FILE` があるため `-f` は不要）。
 - ロボット・シナリオを動かすマシンの `~/indy.env` には、`RISM_CONFIG_HOST`（設定DB のホスト名）も書きます（手順4の最後に表示されます）。
 
-※この構成は、compose ファイルの生成と `docker compose config` までを確認しています。2 台のサーバでの起動は未確認です。
-
 ## プレースホルダ
 
 標準データのうち、環境によって変わる値は `__名前__` のプレースホルダになっています。
@@ -254,11 +252,8 @@ compose ファイルを作り直すときは、`setup_mongo.sh` を実行し直�
 
 移行元で：
 ```bash
-# 移行元がこの構成（setup_mongo.sh で作ったもの）の場合。deploy/<ロボットID>/ の中で
+# deploy/<ロボットID>/ の中で
 docker compose exec -T mongo-robot sh -c 'mongodump --port $MONGO_PORT --oplog --gzip --archive' > mongo.archive.gz
-
-# 移行元が旧構成（setup/mongo_docker/docker-compose.yml と mongo.env）の場合
-docker compose --env-file mongo.env exec -T mongo sh -c 'mongodump --port $MONGO_PORT --oplog --gzip --archive' > mongo.archive.gz
 ```
 - `-T` を必ず付けてください。付けないと出力が壊れます。
 - 書き出し先のディスクの空きを先に確認してください。移行元のディスクが一杯になると、MongoDB が書き込めなくなります。
@@ -269,8 +264,7 @@ docker compose --env-file mongo.env exec -T mongo sh -c 'mongodump --port $MONGO
 docker compose exec -T mongo-robot sh -c 'mongorestore --port $MONGO_PORT --gzip --archive --oplogReplay' < mongo.archive.gz
 ```
 
-その後、`setup_mongo.sh --answers ...` で設定DB の設定を入れます。標準データは、同じ `_id` のドキュメントがあれば入れません（`--overwrite` を付けなければ、持ち込んだデータは上書きされません）。  
-※mongorestore と `--answers` をこの順に実行する手順は、まだ確認していません。
+その後、`setup_mongo.sh --answers ...` で設定DB の設定を入れます。標準データは、同じ `_id` のドキュメントがあれば入れません（`--overwrite` を付けなければ、持ち込んだデータは上書きされません）。
 
 ### データファイルを直接コピーする
 
@@ -278,44 +272,23 @@ docker compose exec -T mongo-robot sh -c 'mongorestore --port $MONGO_PORT --gzip
 動いたままコピーするとファイルが壊れ、`mongod --repair` でも直らないことがあります。
 
 ```bash
-# 移行元を止める（この構成の場合は deploy/<ロボットID>/ の中で docker compose stop。
-#               旧構成の場合は docker compose --env-file mongo.env stop）
+# 移行元を止める（deploy/<ロボットID>/ の中で docker compose stop）
 rsync -aH --numeric-ids <移行元のデータディレクトリ>/ <データを置くディレクトリ>/mongodb_for_<ロボットID>/
 ```
-- 移行元のデータディレクトリは、`data`・`config`・`var_cache` を含むディレクトリです（旧構成では `mongo.env` の `MONGO_DATA_DIR`、この構成では `mongodb_for_<ロボットID>/`）。
+- 移行元のデータディレクトリは、`data`・`config`・`var_cache` を含むディレクトリ（`mongodb_for_<ロボットID>/`）です。
 - 移行先では、所有者を MongoDB を動かすユーザー（uid:gid）に直し、MongoDB のイメージ（`.env` の `MONGO_IMAGE`）を移行元と同じメジャーバージョンにして起動します。
 - レプリカセットのメンバー名は、移行元のホスト名のまま入っています。これは healthcheck（`rs-healthcheck.js`）が `.env` の `MONGO_PUBLIC_HOST` に自動で書き換えます。
 
-## 稼働中の旧構成から移行するときの注意
-
-旧構成（`setup/mongo_docker/docker-compose.yml` と `mongo.env` で起動していたもの）から移行するときは、次の点に注意してください。
-
-1. **ポートが重なる**  
-   新しい構成の既定のポート（設定DB 9100、ロボットDB 9110 など、Web UI はそれぞれ+1）は、旧構成で使っていたポートと重なることがあります。
-   同じサーバで旧構成の MongoDB が動いたままだと、新しい構成は起動できません。`docker ps` で使用中のポートを確認し、旧構成のコンテナを止めてから起動するか、対話で重ならないポートを答えてください。
-2. **データディレクトリの階層が違う**  
-   旧構成は `MONGO_DATA_DIR` の直下に `data`・`config`・`var_cache` を置いていました。
-   新しい構成は `<データを置くディレクトリ>/mongodb_for_rism_config/` と `<データを置くディレクトリ>/mongodb_for_<ロボットID>/` の下に置きます。
-   旧構成のデータを使う場合は、「既存データの持ち込み」に従って `mongodb_for_<ロボットID>/` へ移してください。
-3. **旧ロボットDB の `rism_configs.rism_config` の値は `robot_list` / `common` に移す**  
-   旧構成では、ロボットDB の `rism_configs.rism_config` に、ロボット側のプログラムの設定（Google 音声認識中継サーバ、音声認識の角度、認識してよい範囲、人物設定、OpenWeatherMap の API キーなど）を書いていました。
-   今は、ロボット側のプログラム（pyindy の `load_robot_settings`）は設定DB の `rism_configs.robot_list`（そのロボットの文書）と `rism_configs.common` を読み、ロボットDB の `rism_configs.rism_config` は読みません。
-   旧データの値を使う場合は、Web UI で設定DB の `robot_list` / `common` に移してください（項目は [rism2/docs/CONFIG.md](../../modules/scenario_manager/rism2/docs/CONFIG.md) の「ロボットごとの設定」「全ロボット共通の設定」を参照）。
-
 ## ポートの割り当て
 
-| ロボット | MongoDB | Web UI（mongo-express） |
+| DB | MongoDB | Web UI（mongo-express） |
 |---|---|---|
-| indy_environment | 9000 | 9001 |
-| indy1 / indy2 / indy3 / indy4 | 9010 / 9020 / 9030 / 9040 | 9011 / 9021 / 9031 / 9041 |
 | 設定DB（rism_configs） | 9100 | 9101 |
-| indy1e / indy2e / indy3e / indy4e | 9110 / 9120 / 9130 / 9140 | 9111 / 9121 / 9131 / 9141 |
-| environment_s | 9300 | 9301 |
-| indy1s | 9310 | 9311 |
+| ロボットDB（1 台目 / 2 台目 / 3 台目 / ...） | 9110 / 9120 / 9130 / ... | 9111 / 9121 / 9131 / ... |
 
 - ロボットDB の既定のポートは、ロボットの番号 N に対して 9100 + 10 × N です。
 - 同じサーバでは、Web UI がポート+1 を使うため、MongoDB のポートは 2 つ以上離します。
-- 9000 は旧シナリオマネージャの設定DB のポートのため、設定DB のポートには使えません（ツールが受け付けません）。
+- 9000 は設定DB のポートには使えません（ツールが受け付けません）。
 
 ## 設計上の注意
 

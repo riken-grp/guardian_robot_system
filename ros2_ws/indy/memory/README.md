@@ -68,7 +68,7 @@ In this release, the only Short-Term Memory modules are **Dialogue** (Which comp
 
 The Dialogue module does not store the full dialogue information, summarizing multiple conversation turns instead. This conversation gets further summarized over time as it is "forgotten".
 
-(**NEW**) In order to "Memorize" a Dialogue Episode, the Episode's *start* and *end* must be signaled in the **Scenario Manager**, via a a pair of `ros_command`-type events as part of the scenario script:
+In order to "Memorize" a Dialogue Episode, the Episode's *start* and *end* must be signaled in the **Scenario Manager**, via a a pair of `ros_command`-type events as part of the scenario script:
 ```
 "ros_command": {
   "type": "command",
@@ -141,10 +141,3 @@ The following Databases are necessary to run the memory. All are created automat
 - `short_term_memory`
 - `long_term_memory`
 - `memory_settings` -- Note: The system creates default values for most settings, except for the `llm_prompts` collection. You can find the default prompts in `setup/mongo_docker/default_data/memory_settings.llm_prompts.json` in this repository.
-
-# Development
-
-## Recent changes
-
-- Dialogue Short-Term Memory has been reworked to be triggered by the Scenario Manager.
-- Narrative Long-Term Memory has been reworked to compile Short-Term Memories at the end of the day. Similarly, default Dialogue STM parameters for memory decay have been adjusted to give memories longer tails, which makes them last much longer than a single day. This ensures they are caught by Long Term Memory.

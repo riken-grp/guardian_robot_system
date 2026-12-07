@@ -16,7 +16,7 @@ must have a ``header``) the node logs every ``period`` seconds:
   robot; meaningful only when the clocks are synchronized)
 
 Example:
-  ros2 run scene_understanding pipeline_monitor_node --ros-args -r __ns:=/indy3e
+  ros2 run scene_understanding pipeline_monitor_node --ros-args -r __ns:=/$ROBOT_NAME
 """
 
 import time

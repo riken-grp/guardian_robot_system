@@ -54,7 +54,7 @@ RISM（Robot Interactive Scenario Manager）は、MongoDB に置いたシナリ�
 ## 割り込みの決まり
 
 - 条件に合うサブシナリオが複数あれば、今は発動させないもの（実行中のイベントやシナリオの `ignore_interruptions`、同じサブシナリオを実行中、`ignore_after_activated` の間）を外してから、優先度を重みに1つ選ぶ。
-- `interruption_probability`（サブシナリオか設定）の確率で発動する。`important`（旧形式の `force_interrupt` も同じ）なら必ず発動する。
+- `interruption_probability`（サブシナリオか設定）の確率で発動する。`important`（別名 `force_interrupt`）なら必ず発動する。
 - 割り込みの実行中は、それより優先度の高い割り込みだけを入れ子で実行し、ほかは終わってから実行する。
 - 返事待ち（wait_for / if / until）が待っている観測と、次のイベントが待つ観測は、割り込みに使わない。
 - 移動中なら `navigation_interrupt_mode` に従い、止める（`suspend_and_resume`、終わったら送り直す）、終わるまで待つ（`wait_completion`）、そのまま（`parallel`）のどれか。途中で止めるなら `suspend_navigation` イベント。

@@ -235,8 +235,7 @@ class ObservationHandler:
         """
         wait_for を始めたことを、Actions に command: observation（status: waiting）として書く
 
-        旧 RISM の observation イベントと同じ形（option に trigger / timeout / name / orig_name と、
-        イベントのほかの項目）。ロボット側の llm_responder は trigger が llm-kd のものを取って返事を作り、
+        option には trigger / timeout / name / orig_name と、イベントのほかの項目を入れる。ロボット側の llm_responder は trigger が llm-kd のものを取って返事を作り、
         robot_looking は終わった後の found から話している人を知る。
         書けなくても待つのはやめない。
 

@@ -18,7 +18,7 @@ def load_robot_settings(robot_id=None, fallback_host=None, fallback_port=None):
     """
     ロボット側のプログラムの設定を、設定 DB（9100）の rism_configs.robot_list と common から読む
 
-    返す辞書は、これまでの各ロボットの DB の rism_configs.rism_config と同じ形
+    返す辞書の項目
     （google_asr、asr_target_angle、ignore_non_looking、recognition_available_regions、
       city、language、openweathermap_token、db_config.internal_state_db）。
 

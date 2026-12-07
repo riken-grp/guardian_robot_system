@@ -171,7 +171,7 @@ DOA推定と人物追跡を統合し、DASビームフォーミングで音源�
   - **全人物の常時処理**（`process_all_persons: true`）: 追跡中の人物ごとに毎ブロック、その人物の方位へビームを向けて
     VAD に通す（DOA と対応付いたブロックでは DOA の方位）。pre-roll と雑音フロアが途切れないので、発話の冒頭が欠けない。
     `require_doa_confirmation: true` なら、発話中または発話開始前 `doa_confirm_frames` ブロック以内に DOA と一度も
-    対応付かなかった区間は捨てる。`false`（既定）なら従来どおり DOA と対応付いたブロックだけ処理する
+    対応付かなかった区間は捨てる。`false`（既定）なら DOA と対応付いたブロックだけ処理する
   - **S/N による区間の破棄**（`min_segment_snr_db` > 0、適応VADのときだけ）: 区間の話している部分の音量が
     雑音フロア + `min_segment_snr_db` に満たなければ publish しない（ログ `Dropped speech segment: ... SNR=...`）
   - **出力の音量正規化**（`normalize_output: true`）: 発話区間ごとに、20 ms フレームのうち大きい上位30%の RMS を

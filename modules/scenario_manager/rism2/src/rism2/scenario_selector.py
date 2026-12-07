@@ -290,7 +290,7 @@ class ScenarioSelector:
         Args:
             matched_subscenarios: (subscenario, matched_obs) のタプルリスト
             effective_priorities: F6で計算されたeffective priority（int）のリスト。
-                                  指定時はこちらの値で重み付けを行う（後方互換: None で従来動作）
+                                  指定時はこちらの値で重み付けを行う（None なら各サブシナリオの priority を使う）
 
         Returns:
             選択された (subscenario, matched_obs) タプル、空リストの場合 None

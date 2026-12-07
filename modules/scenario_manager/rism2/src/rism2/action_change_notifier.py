@@ -8,7 +8,7 @@
             ...
             notifier.pause(changed)   # 状態が変わればすぐ戻る（変わらなければ 0.5 秒）
 
-変更通知が使えないコレクション（mongomock など）や、通知が止まったときは、0.1 秒ずつ待つ（これまでどおり）。
+変更通知が使えないコレクション（mongomock など）や、通知が止まったときは、0.1 秒ずつ待つ。
 """
 import threading
 from contextlib import contextmanager

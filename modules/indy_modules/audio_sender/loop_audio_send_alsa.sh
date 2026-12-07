@@ -1,8 +1,9 @@
 #!/bin/bash
 
 PROGRAM="./bin/pa_send_audio_alsa"
-REMOTE="192.168.0.38"
-PORT=5660
+# 送り先は環境変数 AUDIO_SEND_HOST（必須）と AUDIO_SEND_PORT（既定 5660）で指定する
+REMOTE="${AUDIO_SEND_HOST:?AUDIO_SEND_HOST is not set. e.g. export AUDIO_SEND_HOST=<receiver address>}"
+PORT="${AUDIO_SEND_PORT:-5660}"
 
 # Check if the program exists and is executable
 if [ ! -x "$PROGRAM" ]; then

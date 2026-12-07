@@ -94,9 +94,3 @@ The `<Name of Prompt>` in the `"trigger"` is the name of one of the prompts in t
 The `<Object ID>` in `"_id"` and the `"success"` parameter must be the same. This signals the Scenario Manager to retrieve the generated utterance from its Database.
 
 The `hist_to_prompt` parameter is a special one that tells the LLM Responder that the history of the current conversation must be reformatted to be added as part of the instruction prompt, instead of included as part of the dialogue with the LLM. The prompts that we have developed for our common usage of Indy's memory use this kind of structure, but if someone wants the conversation between User and Indy to be internally formatted as a conversation between User and LLM-as-Indy, this parameter can be ommited or set to False.
-
-# Development
-
-## Recent changes
-
-Improvements to Dialogue Intention triggerer, Episode-tracking, compatibility with some  Prompt substitutions.

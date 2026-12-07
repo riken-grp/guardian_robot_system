@@ -173,24 +173,9 @@ robodjのためにサーバマシンを新しく構築する場合、[サーバ�
 3. [サーバマシン構築.md](サーバマシン構築.md)の「5. MongoDBの構築」の手順6〜7に従い、データディレクトリを作成してMongoDBを起動する(`<ロボットID>`は`dj_ri`)。  
    ※設定DBを新しく作っていない場合、`docker compose ps`に表示されるのはmongo-robotのみである。
 
-4. データを用意する。  
-   既存のrobodj用データベースを移行する場合は「6.2.」、標準データから新しく作る場合は「6.3.」を実施する。
+4. 「6.2.」に従い、データを用意する。
 
-### 6.2. 既存のデータベースを移行する場合
-
-1. [setup/mongo_docker/README.md](../../setup/mongo_docker/README.md)の「既存データの持ち込み」に従い、データを移行し、`setup_mongo.sh --answers`で設定DBの設定を投入する。
-
-2. 既存のデータでは、ロボット名が`dj_ri1`、`dj_ken1`となっている。  
-   本手順のロボット名(`dj_ri`、`dj_ken`)に合わせ、MongoDB管理画面で、ロボット名を含むデータ(トピック名など)を書き換える。  
-   ※旧構成の`rism_configs.rism_config`の`robot_list`のキーと、`rism_configs.robot_config`の`robot_id`は、現在のシナリオマネージャ(rism2)では使用しない。ロボットの設定は、設定DBの`rism_configs.robot_list`に、ロボットごとに1つの文書として登録する(「6.3.」の手順3参照)。  
-   ※旧構成の`rism_configs.rism_config`に書いていたロボット側の設定(Google音声認識中継サーバ、OpenWeatherMapのAPIキーなど)は、設定DBの`robot_list`、`common`に移す([setup/mongo_docker/README.md](../../setup/mongo_docker/README.md)の「稼働中の旧構成から移行するときの注意」参照)。
-
-3. 旧構成のシナリオ(`rism_configs.scenarios`など)は、rism2では読まない。  
-   rism2のシナリオは、ロボットDBの`demo_configs`(`scenarios`、`interruption_subscenarios`、`knowledge`)に置く。書き方は[rism2/docs/SCENARIO_SCHEMA.md](../../modules/scenario_manager/rism2/docs/SCENARIO_SCHEMA.md)を参照。
-
-4. 「6.3.」の手順3に従い、dj_kenを設定DBの`robot_list`に追加する。
-
-### 6.3. 標準データから作る場合
+### 6.2. 標準データを投入する
 
 1. [サーバマシン構築.md](サーバマシン構築.md)の「5. MongoDBの構築」の手順8に従い、設定と標準データを投入する(`<ロボットID>`は`dj_ri`)。
 
@@ -204,7 +189,6 @@ robodjのためにサーバマシンを新しく構築する場合、[サーバ�
 
    ※`SCENARIO_ROBOTS`に指定したロボットは、すべて設定DBの`robot_list`に登録されている必要がある。欠けていると、シナリオ起動時にエラーとなる。  
    ※デモ(設定DBの`demo_list`)は、2台で1つ(`dj_ri_demo`)を使う。dj_ken用のデモは作らない。  
-   ※rism2で複数のロボット(dj_ri、dj_ken)を動かす構成は、まだ動作を確認していない。
 
 4. サンプルのシナリオは、すべて1台目(`actor: 'robot1'`、dj_ri)用である。  
    dj_ken(`robot2`)を動かすシナリオは、[rism2/docs/SCENARIO_SCHEMA.md](../../modules/scenario_manager/rism2/docs/SCENARIO_SCHEMA.md)に従い、`actor: 'robot2'`のイベントを持つシナリオを、ロボットDBの`demo_configs.scenarios`に別途作成する。

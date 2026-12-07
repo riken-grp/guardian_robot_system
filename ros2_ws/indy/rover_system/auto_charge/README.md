@@ -62,7 +62,7 @@ ros2 action send_goal /$ROBOT_NAME/navigate_to_charge nav2_msgs/action/NavigateT
   - `ABORTED`: タイムアウトまたはドッキング失敗
   - `CANCELED`: ユーザーによるキャンセル
 
-### 2. トピック インターフェース (従来方式)
+### 2. トピック インターフェース
 
 **主なROSトピック**
 

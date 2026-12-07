@@ -154,7 +154,7 @@ class InterruptManager:
         """サブシナリオが終わった後の戻り方（resume_after、既定 resume）"""
         resume_after = subscenario.resume_after
         if resume_after is None and "return" in subscenario.raw:
-            # 古い書き方の return（真偽）も読むが、resume_after に書き換えてもらう
+            # return（真偽）も読むが、resume_after で書くよう警告する
             self._logger.warning(
                 f"Subscenario '{subscenario.name}' uses deprecated 'return'; use 'resume_after' instead"
             )

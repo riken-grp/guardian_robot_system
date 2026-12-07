@@ -28,7 +28,7 @@ class ScenarioRepository:
         サブシナリオの変更通知を受け始める。受けている間は get_active_subscenarios() が読んだ一覧を使い回し、
         変更があったら次に読み直す（割り込みの判定は 0.5 秒ごとに一覧を使うため）
 
-        変更通知が使えなければ（止まったときも）、これまでどおり毎回読み直す。
+        変更通知が使えなければ（止まったときも）、毎回読み直す。
         """
         if self._watching_subscenarios or not isinstance(self.subscenario_db, Collection):
             return

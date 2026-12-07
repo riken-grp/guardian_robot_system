@@ -45,7 +45,7 @@ def parse_args(argv=None):
     p.add_argument("--config-db", default="rism_configs", help="設定DBの名前（試すときだけ変える）")
     p.add_argument("--scenario-port", type=int, default=9110, help="シナリオDBと観測・アクションDB（tBlackBoard）のポート")
     p.add_argument("--scenario-db", default="demo_configs", help="シナリオDBの名前")
-    p.add_argument("--robot-id", required=True, help="ロボットのID（例: indy3e）。ROSのトピック名にも使う")
+    p.add_argument("--robot-id", required=True, help="ロボットのID（例: robot1）。ROSのトピック名にも使う")
     p.add_argument("--name-alias", help="ロボットの表示名（既定: robot-id の先頭を大文字にしたもの）")
     p.add_argument("--demo-id", help="デモのID（既定: <robot-id>_demo）。main.py の --demo に渡す")
     p.add_argument("--only", choices=["config", "scenarios", "knowledge"], action="append",

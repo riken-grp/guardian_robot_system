@@ -65,7 +65,7 @@ class polling_tracking_mode_action_server(Node):
         
         self.action_key: int = 1
         self.timer_done = False
-        #ros2 topic info /indy1/recog/person/face
+        #ros2 topic info /<robot name>/recog/person/face
         #    Type: recognition_msgs/msg/Persons
         #    Publisher count: 1
         #    Subscription count: 2

@@ -53,7 +53,7 @@ priority は順番と選ばれやすさだけを決める。移動中にナビ�
 |---|---|---|
 | `resume_after` | `resume` / `terminate` / `next_event` / `restart` | 終わった後の戻り方。resume: 元のシナリオの続きから（既定）。terminate: 元のシナリオを終えて next_scenarios へ。next_event: 割り込まれたイベント（動作の完了待ちや返事待ち）の残りを飛ばして次のイベントから。restart: 割り込まれたイベントをやり直す。イベントの合間に入った割り込みでは、next_event / restart も resume と同じ |
 | `important` | 真偽 | 移動中でもナビを止めて実行する。interruption_probability にかかわらず必ず発動する。`interruptable: false` のイベントの直後でも、次のイベントの前に実行する |
-| `force_interrupt` | 真偽 | 旧形式。`important` と同じ意味として読む。新しく書くときは `important` を使う |
+| `force_interrupt` | 真偽 | `important` の別名（同じ意味）。新しく書くときは `important` を使う |
 | `navigation_interrupt_mode` | `parallel` / `suspend_and_resume` / `wait_completion` | 移動中の扱いを直接指定する |
 | `navigation_wait_timeout` | 数値 | wait_completion で移動の終わりを待つ秒数 |
 | `ignore_after_activated` | 数値 | 発動してからこの秒数は発動しない |
@@ -147,7 +147,7 @@ wait_for / if / until で待っている観測は、割り込みには使わな�
 wait_for が答えにするのは、直前の action イベント（問いかけの発話など）を始めた後に RISM が受け取った観測だけ。
 それより前の観測は、まだ使われていなくても使わない（問いかける前に聞こえた発話を答えにしない）。
 直前の動作の最中に届いた観測（次の wait_for が始まる前に来た返事）は使う。
-wait_for の間は、旧 RISM の observation イベントと同じく、Actions に `command: observation`（`option.trigger` に条件、
+wait_for の間は、Actions に `command: observation`（`option.trigger` に条件、
 `timeout`、イベントのほかの項目）を `waiting` で書き、終わったら `done`（`found` に答えの観測）/ `timeout` / `cancelled` にする。
 ロボット側の llm_responder はこれを見て `llm-kd` の返事を作る（`reply` / `prompt` はプロンプト名、`hist_to_prompt` などもここから読む）。
 割り込みのきっかけになった観測の値は、発話やプロンプトで `{triggered[名前]}` として参照できる。

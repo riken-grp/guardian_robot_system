@@ -33,7 +33,7 @@ except ImportError:
 
 import auto_charge.navigate_to_charge_server as srv  # noqa: E402
 
-NOT_CHARGING = 0.036  # current observed on indy1e 0.3 m in front of the station
+NOT_CHARGING = 0.036  # current observed on a robot unit 0.3 m in front of the station
 CHARGING = 0.0
 
 

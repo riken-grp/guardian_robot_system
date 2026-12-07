@@ -18,7 +18,6 @@ MongoDB に置いたシナリオを読み、ロボットへの動作を MongoDB 
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | しくみ（流れ、モジュール、読み書きする DB、割り込みの決まり、current_state） |
 | [docs/ACTION_DB_VERSION_ROUTING.md](docs/ACTION_DB_VERSION_ROUTING.md) | Actions の v1.0 / v2.0 の形 |
 | [docs/IS_NAVIGATING_FLAG.md](docs/IS_NAVIGATING_FLAG.md) | `is_navigating` の扱い |
-| [docs/TODO.md](docs/TODO.md) | 保留中の検討 |
 
 `src/rism2/schemas/scenario.schema.json` と `src/rism2/schemas/observation.schema.json` は、シナリオと観測の形の定義。
 RISM は読んだシナリオと届いた観測をこれで検査し、合わなければ警告をログに出す（実行は止めない）。

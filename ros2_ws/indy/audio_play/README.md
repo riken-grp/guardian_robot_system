@@ -7,7 +7,7 @@ indyxe_viewer uses it for its "ロボットのスピーカーで再生" mode.
 
 | Direction | Topic | Type | Notes |
 |---|---|---|---|
-| Subscribe | `robot/play_audio` (e.g. `/indy3e/robot/play_audio`) | `ssl_msgs/SpeechSegment` | Only `sample_rate` and `audio_data` (float32 mono, -1..1) are used |
+| Subscribe | `robot/play_audio` (e.g. `/<robot name>/robot/play_audio`) | `ssl_msgs/SpeechSegment` | Only `sample_rate` and `audio_data` (float32 mono, -1..1) are used |
 
 The node publishes nothing.
 
@@ -40,7 +40,7 @@ It requires `ssl_msgs` (`colcon build --packages-select ssl_msgs audio_play`) an
 ## Test
 
 ```bash
-python3 -m pytest mdr/audio_play/test
+python3 -m pytest ros2_ws/indy/audio_play/test
 ```
 
 To play a test sound on the robot: two 1 s 440 Hz tones should play back to back without overlapping.
