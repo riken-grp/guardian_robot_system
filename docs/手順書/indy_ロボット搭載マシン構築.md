@@ -16,7 +16,7 @@
 |2. 時刻同期設定(chrony)|同期先(サーバマシン)の設定|手動|
 |3. Avahi設定|ネットワークインタフェースの設定|手動|
 |4. CANインターフェースの起動時自動設定|/etc/rc.local の作成|手動|
-|5. 環境変数設定|~/indy.env、~/.bashrc|手動|
+|5. 環境変数設定|`~/indy.env`、`~/.bashrc`|手動|
 |6. ソフトウェアのビルド|colcon build|手動|
 |7. 起動スクリプトの準備|シンボリックリンク、起動スクリプトの登録、動作確認|手動|
 |8. 地図の作成|SLAM による地図の作成と配置|手動|
@@ -212,12 +212,12 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
 
 ビルドや起動スクリプトは環境変数を参照するため、ビルドより先に本設定を行うこと。
 
-1. 以下のコマンドを実行し、guardian_robot_system/indy.env.sampleをコピーして~/indy.envを作成する。
+1. 以下のコマンドを実行し、guardian_robot_system/indy.env.sampleをコピーして`~/indy.env`を作成する。
    ```
    cp <guardian_robot_systemのパス>/indy.env.sample ~/indy.env
    ```
 
-2. ~/indy.envを開き、以下の表に従ってロボット搭載マシン用に設定する。
+2. `~/indy.env`を開き、以下の表に従ってロボット搭載マシン用に設定する。
    ```
    vi ~/indy.env
    ```
@@ -232,7 +232,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    |ROBOT_NAME|ロボット名|
    |MONGO_URI|このロボットのMongoDB(ロボットDB)のホスト名またはIPアドレス(MongoDBを動かすサーバマシン)<br>※サーバマシンで`setup/mongo_docker/setup_mongo.sh`を実行したときの最後に表示される値にする。|
    |MONGO_PORT|ロボットDBのポート番号(e.g. 9110)<br>※同上。|
-   |RISM_CONFIG_HOST<br>RISM_CONFIG_PORT<br>SCENARIO_DEMO|サーバマシンで`setup_mongo.sh`を実行したときの最後に表示された場合のみ、表示された`export`の行をそのまま~/indy.envの末尾に追記する。|
+   |RISM_CONFIG_HOST<br>RISM_CONFIG_PORT<br>SCENARIO_DEMO|サーバマシンで`setup_mongo.sh`を実行したときの最後に表示された場合のみ、表示された`export`の行をそのまま`~/indy.env`の末尾に追記する。|
    |ROS_DOMAIN_ID|ROS_DOMAIN_ID(サーバマシンと同じ値を設定)|
    |ZENOH_PORT|zenohのポート番号(7447以外を使う場合のみ。サーバマシンと同じ値を設定)|
    |ZENOH_LISTEN|zenohで待ち受けるIPアドレス(待ち受けるネットワークを限定する場合のみ。未設定の場合は全インタフェース`0.0.0.0`)|
@@ -276,7 +276,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    echo $ON_ROBOT $GUARDIAN_ROBOT_PATH $ROBOT_NAME $ROS_DOMAIN_ID
    ```
 
-   ※起動スクリプトは、tmuxが起動した時点の環境変数を引き継ぐ。後から~/indy.envを変更した場合は、`~/module_launch/kill_sessions.sh`で全セッションを停止して`tmux kill-server`を実行し、新しいターミナルから起動し直すこと。
+   ※起動スクリプトは、tmuxが起動した時点の環境変数を引き継ぐ。後から`~/indy.env`を変更した場合は、`~/module_launch/kill_sessions.sh`で全セッションを停止して`tmux kill-server`を実行し、新しいターミナルから起動し直すこと。
 
 ## 6. ソフトウェアのビルド
 
@@ -303,13 +303,13 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    ln -s $GUARDIAN_ROBOT_PATH/modules/indy_modules/tmux/.tmux.conf ~/
    ```
 
-   ※~/binが既に存在する場合、2行目は~/bin/binを作成してしまう。その場合は2行目の代わりに以下を実行し、個別にリンクを作成する。
+   ※`~/bin`が既に存在する場合、2行目は`~/bin/bin`を作成してしまう。その場合は2行目の代わりに以下を実行し、個別にリンクを作成する。
    ```
    ln -s $GUARDIAN_ROBOT_PATH/tools/bin/* ~/bin/
    ```
 
 2. 一度ログアウトし、再度ログインする。  
-   ~/binはログイン時にPATHに追加される(Ubuntu標準の~/.profileの設定による)。  
+   `~/bin`はログイン時にPATHに追加される(Ubuntu標準の`~/.profile`の設定による)。  
    以下のコマンドを実行し、binのスクリプトが見つかることを確認する。
    ```
    which 00_module_launch.sh
@@ -345,7 +345,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    ※00_hv_watch(レスキューモード監視)は登録不要。`ON_ROBOT=1`の場合、module_launch.sh実行時に自動で起動される。  
    ※10_indyXe_mic2sock_16ch、10_indyXe_send_audio_serverは標準では登録しない。必要な場合のみ、上記と同様に登録する。  
    　ただし、10_indyXe_mic2sock_16chは05_indyXe_microphone_arrayと同時に起動できないため、10_indyXe_mic2sock_16chを登録する場合は05_indyXe_microphone_arrayと05_indyXe_ssl_systemの登録を外すこと(05_indyXe_ssl_systemは05_indyXe_microphone_arrayの音声を使う)。  
-   ※05_indyXe_microphone_arrayは、ALSAの入力デバイス`plughw:CARD=RASPZX16ch,DEV=0`を使用する。異なる場合は~/indy.envの`MIC_ARRAY_DEVICE`で指定する。
+   ※05_indyXe_microphone_arrayは、ALSAの入力デバイス`plughw:CARD=RASPZX16ch,DEV=0`を使用する。異なる場合は`~/indy.env`の`MIC_ARRAY_DEVICE`で指定する。
 
 4. ホームディレクトリで以下のコマンドを実行し、登録したスクリプトが一括起動されることを確認する。  
    起動・終了の詳細は、[Indyマニュアル.md](../マニュアル/Indyマニュアル.md)の「3. 起動手順」「5. 終了手順」を参照。
@@ -358,7 +358,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    ※初めての環境で動かす場合は、既定の地図(GRPの環境用)では自己位置推定・ナビゲーションが正しく動かない。「8. 地図の作成」で地図を作成・配置すること。
 
 5. ブラウザで`http://<ロボット搭載マシンのホスト名>:3000/`を開き、会話ログ(chat_monitor)が表示されることを確認する。  
-   ※chat_monitorは、MongoDBの接続先として~/indy.envの`MONGO_URI`、`MONGO_PORT`を使用する。  
+   ※chat_monitorは、MongoDBの接続先として`~/indy.env`の`MONGO_URI`、`MONGO_PORT`を使用する。  
    ※ポート番号はchat_monitorの`config_server.js`の`display_port`で変更できる。
 
 ## 8. 地図の作成
@@ -414,7 +414,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    33_teleop_keyboard.sh
    ```
 
-   ※「7. 起動スクリプトの準備」で~/binに個別にリンクを作成した場合は、`ln -s $GUARDIAN_ROBOT_PATH/tools/bin/33_teleop_keyboard.sh ~/bin/`でリンクを追加する。
+   ※「7. 起動スクリプトの準備」で`~/bin`に個別にリンクを作成した場合は、`ln -s $GUARDIAN_ROBOT_PATH/tools/bin/33_teleop_keyboard.sh ~/bin/`でリンクを追加する。
 
    |キー|動作|
    |---|---|
@@ -526,7 +526,7 @@ Avahiにより、同じネットワーク内のマシンを`<ホスト名>.local
    ※設定した移動先は`/<ロボット名>/rover/goal_pose`に送られる(60_rviz.shの設定で変更済み)。  
    ※rvizから送った移動先は、`40_stop_nav.py`(rover_wrapper経由の移動を止めるもの)では止まらない。途中で止める場合は、ロボットの現在位置付近をGoal Poseで指定し直す(新しい移動先で上書きされる)。
 
-5. 新しい地図では座標が変わるため、地図の座標を使う設定(充電ステーションの位置、~/indy.envの`STATION_POSE`、シナリオで指定している移動先など)は、新しい地図の座標に合わせて変更すること。  
+5. 新しい地図では座標が変わるため、地図の座標を使う設定(充電ステーションの位置、`~/indy.env`の`STATION_POSE`、シナリオで指定している移動先など)は、新しい地図の座標に合わせて変更すること。  
    ※Goal Poseで移動させた(または手で置いた)ロボットが目的の位置にある状態で`ros2 topic echo --once /<ロボット名>/rover/pose`を実行すると、その位置の座標を確認できる。  
    　`STATION_POSE`のyaw[rad]は、表示された`orientation`の`z`、`w`から`2*atan2(z, w)`で求める(e.g. `z: -0.707`、`w: 0.707`の場合は`-1.5708`)。
 

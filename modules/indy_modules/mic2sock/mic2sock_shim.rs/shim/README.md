@@ -31,10 +31,10 @@ given, when it is given it. The shim takes the burstiness on itself:
   a valid, consecutive id, because what the consumer does when an id jumps is unknown.
 - **Release is paced by the shim's own clock** — one packet per 10 ms on a dedicated
   high-resolution timer thread. Nothing about the consumer's read behaviour is assumed
-  or trusted: a paced reader waits ~0 per read, a greedy reader is simply served in
+  or trusted: a paced reader waits \~0 per read, a greedy reader is simply served in
   real time, and a stalled reader backs releases up into the buffer where the depth
   accounting and the safety valve can see it. (Requires building with Rust >= 1.75,
-  which gives `std::thread::sleep` ~0.5 ms precision on Windows 10 1803+.)
+  which gives `std::thread::sleep` \~0.5 ms precision on Windows 10 1803+.)
 
 ## Build and run
 

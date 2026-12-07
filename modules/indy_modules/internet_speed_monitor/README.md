@@ -15,7 +15,7 @@ cd $GUARDIAN_ROBOT_PATH/modules/indy_modules/internet_speed_monitor/script
      - INTERVAL：pingを送信する間隔[秒]。（デフォルト値：1.0）
      - ANALYZE_DATA_CNT：プロットするために集計するデータ数。設定した数のデータを収集してから、最大値・最小値・中央値をプロットします。（デフォルト値：10）
      - PLOT_PERIOD：リアルタイムでプロットする期間[分]。現在時刻からこの時間まで遡って、情報をプロットします。（デフォルト値：180.0）
-     - TEXT_DIRECTORY_PATH：テキストファイルを格納するフォルダ。（デフォルト値："~/.log/internet_speed_monitor"）
+     - TEXT_DIRECTORY_PATH：テキストファイルを格納するフォルダ。（デフォルト値："`~/.log/internet_speed_monitor`"）
 
 2. 以下のコマンドによって起動します。
    ```
@@ -30,7 +30,7 @@ cd $GUARDIAN_ROBOT_PATH/modules/indy_modules/internet_speed_monitor/script
 ### 操作手順
 1. プロットするための設定値を入力します。
    - plot_internet_speed.py内の以下の値を設定してください。
-     - TEXT_DIRECTORY_PATH：テキストファイルが格納されているフォルダ。（デフォルト値："~/.log/internet_speed_monitor"）
+     - TEXT_DIRECTORY_PATH：テキストファイルが格納されているフォルダ。（デフォルト値："`~/.log/internet_speed_monitor`"）
 
 2.  以下のコマンドによって起動します。
    ```

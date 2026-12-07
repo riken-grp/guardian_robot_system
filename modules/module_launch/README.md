@@ -177,7 +177,7 @@ fi
 |20_grs_action_volume.sh|volume_launch.py|robot/set_volume で受け取った値(%)にスピーカーの音量を変更する機能を起動する。|
 |20_grs_action_watchdog.sh|ros_watchdog_launch.py|ROS上の発話・音声認識・バッテリー情報を監視し、その内容のMongoDBへの記録や、バッテリー状態に応じたイベント発行を行う機能を実行する。|
 |30_chat_monitor.sh|getData.js|MongoDBに保存された発話データをWebブラウザへ配信するためのWebサーバを起動する。<br>MongoDBの接続先は引数、無ければ環境変数（MONGO_URI、MONGO_PORT）から取得する。|
-|30_indyxe_viewer.sh|main.py（indyxe_viewer）|サーバマシン用。ロボットの状態表示・操作画面(Webページ)をコンテナ(apptainer)内で起動する。標準では登録しない。<br>ロボット名は環境変数ROBOT_NAME、MongoDBの接続先は引数、無ければ環境変数（MONGO_URI、MONGO_PORT）から取得する。ポートは環境変数INDYXE_VIEWER_PORT（未設定時は8000）。main.pyに追加で渡すオプションは環境変数INDYXE_VIEWER_OPTS。<br>viewerは~/indy.env（アカウント）ごとに1つ起動する。1台のサーバマシンの複数のアカウントで起動する場合は、アカウントごとにINDYXE_VIEWER_PORTを別の値にする（使用中のポートを指定した場合は起動しない）。<br>ホストのuvと、コンテナ内で`uv sync`した依存パッケージが必要（[docs/手順書/サーバマシン構築.md](../../docs/手順書/サーバマシン構築.md)の「9. 起動スクリプトの準備」を参照）。|
+|30_indyxe_viewer.sh|main.py（indyxe_viewer）|サーバマシン用。ロボットの状態表示・操作画面(Webページ)をコンテナ(apptainer)内で起動する。標準では登録しない。<br>ロボット名は環境変数ROBOT_NAME、MongoDBの接続先は引数、無ければ環境変数（MONGO_URI、MONGO_PORT）から取得する。ポートは環境変数INDYXE_VIEWER_PORT（未設定時は8000）。main.pyに追加で渡すオプションは環境変数INDYXE_VIEWER_OPTS。<br>viewerは`~/indy.env`（アカウント）ごとに1つ起動する。1台のサーバマシンの複数のアカウントで起動する場合は、アカウントごとにINDYXE_VIEWER_PORTを別の値にする（使用中のポートを指定した場合は起動しない）。<br>ホストのuvと、コンテナ内で`uv sync`した依存パッケージが必要（[docs/手順書/サーバマシン構築.md](../../docs/手順書/サーバマシン構築.md)の「9. 起動スクリプトの準備」を参照）。|
 |50_grsrv_asr.sh|all_asr_launch.py|音声認識機能を起動する。<br>・asr_launch.py（音声認識(文字起こし)機能）<br>・asr_metadata_launch.py（音声認識補助(話し手情報、位置情報)機能）|
 |50_grsrv_db_management.sh|db_management.launch.py|認識結果やセンサ情報のMongoDBへの保存、監視・集計を行う機能を起動する。|
 |50_grsrv_human_tracker.sh|human_tracker.launch.py|LiDARとカメラのセンサー情報を統合し、人間を検出・追跡・識別し、その位置と方向をROS 2上で可視化・配信する機能を起動する。|

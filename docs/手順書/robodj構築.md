@@ -41,12 +41,12 @@ robodjマシンは、2台のロボットの音声合成・状態監視と、Real
 
 ビルドや起動スクリプトは環境変数を参照するため、ビルドより先に本設定を行うこと。
 
-1. 以下のコマンドを実行し、guardian_robot_system/indy.env.sampleをコピーして~/indy.envを作成する。
+1. 以下のコマンドを実行し、guardian_robot_system/indy.env.sampleをコピーして`~/indy.env`を作成する。
    ```
    cp <guardian_robot_systemのパス>/indy.env.sample ~/indy.env
    ```
 
-2. ~/indy.envを開き、以下の項目をrobodj用に設定する。
+2. `~/indy.env`を開き、以下の項目をrobodj用に設定する。
    ```
    vi ~/indy.env
    ```
@@ -61,13 +61,13 @@ robodjマシンは、2台のロボットの音声合成・状態監視と、Real
    |ROBOT_NAME|`robodj`|
    |MONGO_URI|robodj用MongoDB(ロボットDB)のホスト名またはIPアドレス<br>※「6. MongoDBの準備」で、サーバマシンのsetup_mongo.shの最後に表示される`MONGO_URI`の値にする。|
    |MONGO_PORT|robodj用MongoDB(ロボットDB)のポート番号<br>※「6. MongoDBの準備」で、サーバマシンのsetup_mongo.shの最後に表示される`MONGO_PORT`の値にする。|
-   |RISM_CONFIG_HOST<br>RISM_CONFIG_PORT|設定DB(rism_configs)の接続先(setup_mongo.shの最後に表示された場合のみ、表示された`export`の行をそのまま~/indy.envの末尾に追記する。未設定の場合は`MONGO_URI`と9100)|
+   |RISM_CONFIG_HOST<br>RISM_CONFIG_PORT|設定DB(rism_configs)の接続先(setup_mongo.shの最後に表示された場合のみ、表示された`export`の行をそのまま`~/indy.env`の末尾に追記する。未設定の場合は`MONGO_URI`と9100)|
    |ROS_DOMAIN_ID|ROS_DOMAIN_ID|
    |ZENOH_MODE|`listen`(zenohを使用する場合のみ。`#`を外して設定する)<br>※robodjは待ち受け側として起動する。|
    |ZENOH_PORT|zenohのポート番号(zenohを使用し、7447以外を使う場合のみ。接続するマシンと同じ値を設定)|
    |ZENOH_LISTEN|zenohで待ち受けるIPアドレス(zenohを使用し、待ち受けるネットワークを限定する場合のみ。未設定の場合は全インタフェース`0.0.0.0`)|
    |SCENARIO_ROBOTS|`"dj_ri dj_ken"`(`#`を外して設定する)<br>※シナリオ管理の対象ロボット。シナリオのactorの`robot1`がdj_ri、`robot2`がdj_kenに対応する。|
-   |SCENARIO_DEMO|シナリオのデモID(設定DBの`demo_list`のキー。未設定の場合は`SCENARIO_ROBOTS`の先頭のロボット名 + `_demo`、すなわち`dj_ri_demo`)<br>※「6. MongoDBの準備」でデモのIDを`dj_ri_demo`以外にした場合のみ、setup_mongo.shの最後に表示された`export`の行をそのまま~/indy.envの末尾に追記する。|
+   |SCENARIO_DEMO|シナリオのデモID(設定DBの`demo_list`のキー。未設定の場合は`SCENARIO_ROBOTS`の先頭のロボット名 + `_demo`、すなわち`dj_ri_demo`)<br>※「6. MongoDBの準備」でデモのIDを`dj_ri_demo`以外にした場合のみ、setup_mongo.shの最後に表示された`export`の行をそのまま`~/indy.env`の末尾に追記する。|
    |DEEPL_API_KEY|DeepLのAPIキー(chat_monitorで自動翻訳を使う場合のみ)|
 
    表に無い次の変数は、robodjでは使用しないか、サンプルの値のまま使う。サンプルの記載から変更しないこと。  
@@ -97,7 +97,7 @@ robodjマシンは、2台のロボットの音声合成・状態監視と、Real
    echo $GUARDIAN_ROBOT_PATH $ROBOT_NAME $SCENARIO_ROBOTS $MONGO_URI $MONGO_PORT
    ```
 
-   ※起動スクリプトは、tmuxが起動した時点の環境変数を引き継ぐ。後から~/indy.envを変更した場合は、`~/module_launch/kill_sessions.sh`で全セッションを停止して`tmux kill-server`を実行し、新しいターミナルから起動し直すこと。
+   ※起動スクリプトは、tmuxが起動した時点の環境変数を引き継ぐ。後から`~/indy.env`を変更した場合は、`~/module_launch/kill_sessions.sh`で全セッションを停止して`tmux kill-server`を実行し、新しいターミナルから起動し直すこと。
 
 ## 4. ソフトウェアのビルド
 
@@ -147,7 +147,7 @@ robodjのためにサーバマシンを新しく構築する場合、[サーバ�
 |1. 時刻同期設定(NTPサーバ)|すべて実施する。|
 |2. Avahi設定|`MONGO_URI`などに`<ホスト名>.local`を使用する場合のみ実施する。|
 |3. ソフトウェアの準備|すべて実施する。|
-|4. 環境変数設定|~/indy.envは`GUARDIAN_ROBOT_PATH`のみ設定すればよい。|
+|4. 環境変数設定|`~/indy.env`は`GUARDIAN_ROBOT_PATH`のみ設定すればよい。|
 |5. MongoDBの構築|以下の手順1〜4に従って実施する。|
 
 1. [サーバマシン構築.md](サーバマシン構築.md)の「5. MongoDBの構築」の手順1〜3を実施し、Docker、uvをインストールする(インストール済みの場合は不要)。

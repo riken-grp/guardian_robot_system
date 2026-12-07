@@ -125,7 +125,7 @@ ln -s ../available/<スクリプト名> .
 ※地図は、ロボットを動かす環境で事前に作成しておく([indy_ロボット搭載マシン構築.md](../手順書/indy_ロボット搭載マシン構築.md)の「8. 地図の作成」を参照)。
 
 - **充電ステーションで起動した場合**(通常)  
-  ロボット搭載マシンで以下のコマンドを実行する。現在位置が充電ステーションの位置(~/indy.envの`STATION_POSE`)に設定される。
+  ロボット搭載マシンで以下のコマンドを実行する。現在位置が充電ステーションの位置(`~/indy.env`の`STATION_POSE`)に設定される。
   ```
   20_set_poseangle_to_station.sh
   ```
@@ -148,7 +148,7 @@ ln -s ../available/<スクリプト名> .
    uv run main.py --robots $SCENARIO_ROBOTS --demo $SCENARIO_DEMO --host $RISM_CONFIG_HOST --port $RISM_CONFIG_PORT
    ```
 
-   使用する環境変数(~/indy.envで設定する)を以下に示す。
+   使用する環境変数(`~/indy.env`で設定する)を以下に示す。
 
    |環境変数|内容|未設定の場合|
    |---|---|---|
@@ -163,7 +163,7 @@ ln -s ../available/<スクリプト名> .
    　`SCENARIO_DEMO`は、デモIDを既定と異なる値にした場合のみ設定する。  
    　設定すべき値は、MongoDBの構築時に`setup_mongo.sh`が最後に表示する。
 
-   robodjのように1台のマシンで複数のロボットのシナリオを実行する場合は、~/indy.envに以下を設定する。  
+   robodjのように1台のマシンで複数のロボットのシナリオを実行する場合は、`~/indy.env`に以下を設定する。  
    シナリオの`actor`の`robot1`、`robot2`、…は、`SCENARIO_ROBOTS`に指定した順にロボットに対応する。  
    デモIDの既定は先頭のロボット名から決まる(下記の場合は`dj_ri_demo`)ため、異なる場合は`SCENARIO_DEMO`も設定する。
    ```
@@ -174,9 +174,9 @@ ln -s ../available/<スクリプト名> .
 
 ## 4. 基本操作
 
-本章のコマンドは、ロボット搭載マシン上で、~/indy.envを読み込んだターミナルで実行する(`ROBOT_NAME`などを使用する)。  
+本章のコマンドは、ロボット搭載マシン上で、`~/indy.env`を読み込んだターミナルで実行する(`ROBOT_NAME`などを使用する)。  
 別のマシンから操作する場合は、「8.1. マシン間のROS通信(zenoh)」の設定を行うこと。  
-`<ロボット名>`は、~/indy.envの`ROBOT_NAME`の値である。
+`<ロボット名>`は、`~/indy.env`の`ROBOT_NAME`の値である。
 
 ※ロボットが動く操作は、ロボットの周囲の安全を確認してから行うこと。危険な場合は、非常停止ボタンを押す(「7.1. 非常停止」参照)。
 
@@ -252,7 +252,7 @@ angle: <向き>" -1
 #### ⑤ ホームへの移動
 
 以下のコマンドを実行すると、ホーム(充電ステーションから0.5m離れた位置)へ移動する。  
-ホームの位置は、~/indy.envの`STATION_POSE`(充電ステーションの位置)から決まる。
+ホームの位置は、`~/indy.env`の`STATION_POSE`(充電ステーションの位置)から決まる。
 ```
 40_goto_home.sh
 ```
@@ -391,7 +391,7 @@ effort: []" -1
 20_set_volume.sh <音量> off             # 確認音を鳴らさない
 20_set_mic_volume_RASP-16ch.sh <音量>   # マイクアレイの入力音量 e.g. 80%
 ```
-- スピーカー、マイクのデバイス名は、~/indy.envの`SPEAKER_SINK`、`MIC_SOURCE`で変更できる(未設定の場合は標準の機器)。
+- スピーカー、マイクのデバイス名は、`~/indy.env`の`SPEAKER_SINK`、`MIC_SOURCE`で変更できる(未設定の場合は標準の機器)。
 - 充電中だけ音量を下げる場合は、起動スクリプト`00_charge_quiet`を`enable`に登録する(60秒ごとに、充電中は5%、それ以外は20%に設定する)。
 
 #### ② 発話の確認
@@ -416,7 +416,7 @@ effort: []" -1
 |充電ステーションから離れた場所にいる|`40_goto_home_and_charge.sh`(ホームへ移動してから自動ドッキング)|
 |充電ステーションの正面(背後3m x 3m以内に充電ステーション)にいる|`40_start_autocharge.sh`(自動ドッキングのみ)|
 
-※ホームの位置は、~/indy.envの`STATION_POSE`(充電ステーションの位置)から決まる。`STATION_POSE`の座標の確かめ方は、[indy_ロボット搭載マシン構築.md](../手順書/indy_ロボット搭載マシン構築.md)の「8.6. 新しい地図での動作確認」の手順5を参照すること。  
+※ホームの位置は、`~/indy.env`の`STATION_POSE`(充電ステーションの位置)から決まる。`STATION_POSE`の座標の確かめ方は、[indy_ロボット搭載マシン構築.md](../手順書/indy_ロボット搭載マシン構築.md)の「8.6. 新しい地図での動作確認」の手順5を参照すること。  
 ※`40_start_autocharge.sh`は、以下の充電開始指令を送る。
 ```
 ros2 topic pub /<ロボット名>/auto_charge/dock_start std_msgs/msg/Empty "{}" -1
@@ -599,7 +599,7 @@ Indyの動きは、地図、姿勢(ActionPrimitives)、目の画像を追加し�
 2. ロボットDBの`robot_config`/`system_parameters`の`map_server`で、`map_yaml_file`(と、必要な場合は`keepout_yaml_file`)を新しい地図のファイル名に変更する(「6.1. MongoDBでのパラメータ設定」参照)。
 
 3. 地図の座標を使う設定を、新しい地図の座標に合わせて変更する。
-   - ロボット搭載マシンの~/indy.envの`STATION_POSE`(充電ステーションの位置)。座標の確かめ方は、[indy_ロボット搭載マシン構築.md](../手順書/indy_ロボット搭載マシン構築.md)の「8.6. 新しい地図での動作確認」の手順5を参照。
+   - ロボット搭載マシンの`~/indy.env`の`STATION_POSE`(充電ステーションの位置)。座標の確かめ方は、[indy_ロボット搭載マシン構築.md](../手順書/indy_ロボット搭載マシン構築.md)の「8.6. 新しい地図での動作確認」の手順5を参照。
    - シナリオの`navigation`の座標
 
 #### ② 姿勢(ActionPrimitives)
@@ -726,7 +726,7 @@ Indyの動きは、地図、姿勢(ActionPrimitives)、目の画像を追加し�
    すべてのセッションが起動し、初期位置を設定できれば、Slackに`[<ロボット名>] 通常モードに戻りました。`が通知される。
 6. **(利用者)** 5.で`[<ロボット名>] 通常モードへの復帰処理を終えましたが、問題があります。<内容> 確認をお願いします。`が通知された場合は、「8.2. 機能の個別起動・終了」に従い、該当するセッションを起動する。
 
-※Slackへの通知は、~/indy.envの`SLACK_WEBHOOK_URL`を設定した場合のみ行われる。
+※Slackへの通知は、`~/indy.env`の`SLACK_WEBHOOK_URL`を設定した場合のみ行われる。
 
 ### 7.3. バンパが当たって止まった
 
@@ -769,7 +769,7 @@ iwconfig_checker.py <インタフェース名>    # e.g. iwconfig_checker.py wla
 ### 8.1. マシン間のROS通信(zenoh)
 
 > **注意**  
-> ROSの通信は、各マシン内に限定する設定にしている(~/indy.envの`CYCLONEDDS_URI`で読み込むcyclonedds.xml)。  
+> ROSの通信は、各マシン内に限定する設定にしている(`~/indy.env`の`CYCLONEDDS_URI`で読み込むcyclonedds.xml)。  
 > そのため、**別のマシンからROSトピックにアクセスする場合は、zenoh-bridge-ros2ddsの設定が必須**である。  
 > 設定していないマシンからは、`ros2 topic list`などを実行してもトピックが見えず、操作コマンドも届かない。
 
@@ -834,9 +834,9 @@ iwconfig_checker.py <インタフェース名>    # e.g. iwconfig_checker.py wla
 - **終了**  
   `audiotracker-launch.bat`で起動したモジュール(array-receiver、soundloc、audio tracker GUI)のウィンドウをすべて閉じる。
 
-### 8.4. 運用ツールの一覧(~/bin)
+### 8.4. 運用ツールの一覧(`~/bin`)
 
-`tools/bin`のスクリプトの一覧を示す。~/binから、スクリプト名だけで実行できる。
+`tools/bin`のスクリプトの一覧を示す。`~/bin`から、スクリプト名だけで実行できる。
 
 |分類|スクリプト|内容|説明|
 |---|---|---|---|

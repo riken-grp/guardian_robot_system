@@ -124,19 +124,19 @@ if not action_succeeded:
 
 #### Modification Points
 
-1. **Navigation insertion** (Line ~722-727)
+1. **Navigation insertion** (Line \~722-727)
    - Set `is_navigating = True` when navigation action is successfully inserted
 
-2. **Navigation completion** (Line ~841-846)
+2. **Navigation completion** (Line \~841-846)
    - Set `is_navigating = False` when status is "done"
 
-3. **Navigation cancellation** (Line ~855-860)
+3. **Navigation cancellation** (Line \~855-860)
    - Set `is_navigating = False` when status is "cancelled"
 
-4. **Navigation timeout** (Line ~895-900)
+4. **Navigation timeout** (Line \~895-900)
    - Set `is_navigating = False` when action times out
 
-5. **Navigation failure** (Line ~908-915)
+5. **Navigation failure** (Line \~908-915)
    - Set `is_navigating = False` when all retries fail
 
 ## Use Cases

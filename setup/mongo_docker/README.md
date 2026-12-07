@@ -128,7 +128,7 @@ $GUARDIAN_ROBOT_PATH/setup/mongo_docker/setup_mongo.sh --answers $GUARDIAN_ROBOT
    - ロボットDB: `default_data/` の標準データ。同じ `_id` のドキュメントがあれば入れません。標準データの内容で上書きしたいときは `--overwrite` を付けます（標準データに無いドキュメントは削除されません）
    - 設定DB: `robot_list` のそのロボットの文書に、`default_data_config/rism_configs.robot_list.json` の項目を追記。`common` が無ければ作る
 4. 置き換えていないプレースホルダ（`__TTS_HOST__` など）と、その場所を表示
-5. `~/indy.env` に書く値を表示（「6. ~/indy.env に書く」参照）
+5. `~/indy.env` に書く値を表示（「6. `~/indy.env` に書く」参照）
 
 ### 5. プレースホルダを書き換える
 
@@ -136,7 +136,7 @@ $GUARDIAN_ROBOT_PATH/setup/mongo_docker/setup_mongo.sh --answers $GUARDIAN_ROBOT
 Web UI は、ブラウザで `http://<ホスト名>:<各 MongoDB のポート+1>/`（例 `http://db.example.local:9101/` が設定DB、`http://db.example.local:9111/` がロボットDB）を開きます。
 Web UI にはログインが無いため、信頼できるネットワーク内でのみ使ってください。
 
-### 6. ~/indy.env に書く
+### 6. `~/indy.env` に書く
 
 手順4の最後に、ロボット・シナリオを動かすマシンの `~/indy.env` に書く値が表示されます。
 
