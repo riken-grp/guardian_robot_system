@@ -323,9 +323,11 @@ class ScenarioInterpreter:
                 reserve_next_waits = stack.enter_context(self.ctx.waits_ahead(events))
 
                 event_idx = 0
+                last_event = None  # 最後に実行したイベント（終わり目で割り込みを実行するかを、その interruptable で決める）
                 while event_idx < len(events):
                     self.ctx.current_event_index = event_idx
                     reserve_next_waits(event_idx)
+                    last_event = events[event_idx]
                     try:
                         step = self._run_main_event(events, event_idx, events[event_idx])
                     except EventInterrupted as interrupted:
@@ -344,7 +346,7 @@ class ScenarioInterpreter:
                         break
                     event_idx += 1
 
-                self._finish_scenario()
+                self._finish_scenario(last_event)
                 return True
         finally:
             # 割り込み検知スレッドを止め、次の実行のためにキューを空にする
@@ -392,8 +394,13 @@ class ScenarioInterpreter:
             return self.STOP_SCENARIO
         return self.NEXT_EVENT
 
-    def _finish_scenario(self) -> None:
-        """シナリオの終わり: 終わり方を決め、履歴と状態を更新し、残っている割り込みを処理する"""
+    def _finish_scenario(self, last_event=None) -> None:
+        """
+        シナリオの終わり: 終わり方を決め、履歴と状態を更新し、残っている割り込みを処理する
+
+        最後に実行したイベントが interruptable: false なら、important のものだけを実行する。
+        ほかの割り込みはキューと一緒に捨て、割り込みに取られずに next_scenarios へ移る。
+        """
         if self.ctx.scenario_exit_status is None:
             self.ctx.scenario_exit_status = {
                 "exit_code": self.default_exit_code,
@@ -420,7 +427,14 @@ class ScenarioInterpreter:
         self._decrease_stress_level_on_scenario_complete()
 
         # 最後のイベントの間や後に届いた割り込みを、キューを空にする前に実行する
-        if self.process_interrupts_between_events():
+        # （interruptable: false で終わったなら important のものだけ。ほかは実行せずに捨てる）
+        important_only = last_event is not None and not last_event.interruptable
+        if important_only and len(self.interrupt_queue):
+            self._logger.info(
+                "Scenario ended with a non-interruptable event: running only important interrupts, "
+                f"dropping the others ({len(self.interrupt_queue)} queued)"
+            )
+        if self.process_interrupts_between_events(important_only=important_only):
             self._logger.info("Interrupt handled after all scenario events completed")
             self._mark_back_from_interrupt()
 

@@ -126,7 +126,7 @@ physical_topic / cyber_topic に入る観測の `event` は、小文字の snake
 |---|---|
 | `type` | イベントの種類（下の表） |
 | `actor` | 実行するロボット（`robot1` など） |
-| `interruptable` | false なら、この間に検知した割り込みは後で実行する（既定 true）。important の割り込みはこのイベントが終わった直後に、ほかは次の interruptable なイベントで実行する |
+| `interruptable` | false なら、この間に検知した割り込みは後で実行する（既定 true）。important の割り込みはこのイベントが終わった直後に、ほかは次の interruptable なイベントで実行する。シナリオの最後のイベントが false なら、シナリオの終わりでも important のものだけを実行し、ほかは捨てる（割り込みに取られずに next_scenarios へ移る） |
 | `ignore_interruptions` | このイベント（分岐の中も含む）の間は発動させないサブシナリオの ID |
 
 | type | 主なフィールド | 動き |
