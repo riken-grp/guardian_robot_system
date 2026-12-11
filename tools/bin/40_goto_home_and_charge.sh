@@ -12,6 +12,9 @@ read -r AX AY <<< "$(awk -v x="$POSE_X" -v y="$POSE_Y" -v yaw="$POSE_YAW" -v d="
 
 echo "Sending navigation goal..."
 
+# 注意: orientation の z、w には quaternion の成分（z = sin(yaw/2)、w = cos(yaw/2)）を指定する。
+#       yaw [rad] の値を z、w にそのまま入れてはいけない（向きが不正になり、正しく移動しない）。
+#       POSE_QZ、POSE_QW は tools/pose.sh の load_pose が STATION_POSE の yaw から計算する。
 ros2 action send_goal \
   /$ROBOT_NAME/navigate_to_pose \
   nav2_msgs/action/NavigateToPose \
@@ -26,6 +29,7 @@ ros2 action send_goal \
   }" \
   --feedback
 
+# 注意: orientation の z、w には quaternion の成分を指定する（yaw [rad] をそのまま入れない）。
 RESULT=$(ros2 action send_goal \
   /$ROBOT_NAME/navigate_to_pose \
   nav2_msgs/action/NavigateToPose \
