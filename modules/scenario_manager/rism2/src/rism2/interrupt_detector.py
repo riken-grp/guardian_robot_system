@@ -5,7 +5,7 @@ import time
 from logging import getLogger
 from typing import Dict, Any, List, Optional, Tuple, TYPE_CHECKING
 
-from rism2.condition_checker import is_match_condition
+from rism2.condition_checker import is_match_condition, resolve_placeholders
 from rism2.interrupt_queue import InterruptPriority
 from rism2.navigation_query import get_collection_and_actor, navigation_query
 from rism2.protocols import InterruptRuntime
@@ -405,7 +405,8 @@ class InterruptDetector:
         trigger = frame.triggered_observation
         cached = frame.resolved_exit_conditions
         if cached is None or cached[0] is not trigger:
-            resolved = [self.interpreter.event_processor.resolve_condition(c) for c in conditions]
+            context = {"triggered": trigger or {}, "wait_for": frame.wait_for_result or {}}
+            resolved = [resolve_placeholders(c, context, self._logger) for c in conditions]
             frame.resolved_exit_conditions = cached = (trigger, resolved)
         return cached[1]
 

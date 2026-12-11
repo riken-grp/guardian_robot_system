@@ -26,6 +26,46 @@ OPERATORS = {
 }
 
 
+# 条件の中で置き換えるプレースホルダー（{triggered[instance_id]} / {wait_for.contents.text} など）。
+# $regex の {2} のような書き方は置き換えない
+CONDITION_PLACEHOLDER = re.compile(r"\{(?:triggered\[|wait_for[.\[])[^{}]*\}")
+
+
+def placeholder_value(expr: str, context: Dict[str, Any]) -> Any:
+    """triggered[key] / wait_for.contents.text の値（型はそのまま）"""
+    parts = re.findall(r"[^.\[\]'\"]+", expr)
+    value = context
+    for part in parts:
+        value = value[part]
+    return value
+
+
+def resolve_placeholders(condition: Any, context: Dict[str, Any], logger=None) -> Any:
+    """
+    条件の中のプレースホルダーを context（{"triggered": 観測, "wait_for": 結果}）の値で置き換える
+
+    値がプレースホルダーだけなら、元の型（数値など）のまま入れる。置き換えられないものはそのまま残す。
+    """
+    def resolve(value):
+        if isinstance(value, dict):
+            return {k: resolve(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [resolve(v) for v in value]
+        if not isinstance(value, str) or not CONDITION_PLACEHOLDER.search(value):
+            return value
+        try:
+            if CONDITION_PLACEHOLDER.fullmatch(value):
+                return placeholder_value(value[1:-1], context)
+            return CONDITION_PLACEHOLDER.sub(
+                lambda m: str(placeholder_value(m.group(0)[1:-1], context)), value)
+        except (KeyError, IndexError, TypeError):
+            if logger is not None:
+                logger.warning(f"Placeholder in condition not found, left as is: {value}")
+            return value
+
+    return resolve(condition)
+
+
 def is_match_condition(condition: Dict[str, Any],
                        observations: Observations) -> Tuple[Optional[bool], List[Optional[Observation]]]:
     """

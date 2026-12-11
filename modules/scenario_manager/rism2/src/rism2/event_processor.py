@@ -11,13 +11,13 @@ ScenarioInterpreter から受け取ったイベントを、種類ごとの Handl
     command_event / scenario_exit / queue_scenario  このクラス
 """
 import math
-import re
 import time
 import datetime
 from logging import getLogger
 from typing import Any, Callable, Dict, List, Optional
 
 from . import event_generators  # テストが get_generator を差し替えるため
+from .condition_checker import CONDITION_PLACEHOLDER, placeholder_value, resolve_placeholders
 from .constants import ACTION_CANCELLED_STATUSES, ExitCode
 from .navigation_query import get_action_status
 from .event_action_handler import ActionHandler
@@ -113,9 +113,7 @@ class EventProcessor:
 
         return re.sub(pattern, replacer, text)
 
-    # 条件の中で置き換えるプレースホルダー（{triggered[instance_id]} / {wait_for.contents.text} など）。
-    # $regex の {2} のような書き方は置き換えない
-    CONDITION_PLACEHOLDER = re.compile(r"\{(?:triggered\[|wait_for[.\[])[^{}]*\}")
+    CONDITION_PLACEHOLDER = CONDITION_PLACEHOLDER
 
     def resolve_condition(self, condition: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -127,33 +125,12 @@ class EventProcessor:
         """
         context = {"triggered": self.interpreter.ctx.triggered_observation or {},
                    "wait_for": self.interpreter.ctx.wait_for_result or {}}
-
-        def resolve(value):
-            if isinstance(value, dict):
-                return {k: resolve(v) for k, v in value.items()}
-            if isinstance(value, list):
-                return [resolve(v) for v in value]
-            if not isinstance(value, str) or not self.CONDITION_PLACEHOLDER.search(value):
-                return value
-            try:
-                if self.CONDITION_PLACEHOLDER.fullmatch(value):
-                    return self._placeholder_value(value[1:-1], context)
-                return self.CONDITION_PLACEHOLDER.sub(
-                    lambda m: str(self._placeholder_value(m.group(0)[1:-1], context)), value)
-            except (KeyError, IndexError, TypeError):
-                self._logger.warning(f"Placeholder in condition not found, left as is: {value}")
-                return value
-
-        return resolve(condition)
+        return resolve_placeholders(condition, context, self._logger)
 
     @staticmethod
     def _placeholder_value(expr: str, context: Dict[str, Any]) -> Any:
         """triggered[key] / wait_for.contents.text の値（型はそのまま）"""
-        parts = re.findall(r"[^.\[\]'\"]+", expr)
-        value = context
-        for part in parts:
-            value = value[part]
-        return value
+        return placeholder_value(expr, context)
 
     def build_llm_history(self, current_actor: str) -> List[Dict[str, str]]:
         """LLM用の会話履歴を構築"""
