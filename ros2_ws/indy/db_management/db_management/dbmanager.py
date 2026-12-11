@@ -239,13 +239,13 @@ class TopicDBManager:
     def normalize_kad_asr(d):
         """kad/asr の asr/meta_data (JSON を読んだ dict) を正規化する．
 
-        x: 左右，y: 前方 (human tracker の座標系)．
+        x: 前方，y: 左右 (AudioTracker のロボット座標系，mm)．
         """
         q = dict(d)
         q["source"] = "kad"
         q["confidence"] = float(q["scores"])
         q["text"] = "".join(q["words"])
-        q["angle"] = float(np.abs(np.rad2deg(np.arctan2(q["x"], q["y"]))))
+        q["angle"] = float(np.abs(np.rad2deg(np.arctan2(q["y"], q["x"]))))
         return q
 
     @staticmethod

@@ -45,7 +45,7 @@ def ssl(location, text="こんにちは", **kw):
 
 
 def test_kad_front_is_asr(m):
-    m.update_asr(msg(kad(0.0, 1.0)), vap_status=True)
+    m.update_asr(msg(kad(1.0, 0.0)), vap_status=True)
     (e,) = m.physical_db.docs
     assert e["event"] == "asr"
     c = e["contents"]
@@ -54,7 +54,7 @@ def test_kad_front_is_asr(m):
 
 
 def test_kad_side_is_outside(m):
-    m.update_asr(msg(kad(1.0, 0.0)))
+    m.update_asr(msg(kad(0.0, 1.0)))
     assert m.physical_db.docs[0]["event"] == "asr_from_outside"
 
 
