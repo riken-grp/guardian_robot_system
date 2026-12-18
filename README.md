@@ -1,4 +1,4 @@
-# guardian_robot_system (公開準備中)
+# guardian_robot_system
 
 自律対話ロボット「Indy」を動かすためのソフトウェア一式です。  
 また、本リポジトリの機能を使った別のロボットシステム「robodj」も含みます。
@@ -56,3 +56,7 @@ guardian_robot_system/
 ├── indy.env.sample         環境変数設定のサンプル(~/indy.envにコピーして使用)
 └── LICENSE
 ```
+
+## 問い合わせ
+
+本リポジトリに関する質問・不具合の報告・要望は、[GitHubのIssues](https://github.com/riken-grp/guardian_robot_system/issues)に投稿してください。  

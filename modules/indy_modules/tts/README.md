@@ -59,7 +59,7 @@ make
 | `aitalk_speaker_setting/<話者キー>.ini` | 既定の話者の分は必須 | 話者ごとの辞書と合成パラメータ。`DefaultSpeaker` で指定した話者の設定が読めないと起動に失敗します。それ以外の話者は、使うものだけ置けば十分です。 |
 | `aitalk_udic/keyword_dic/keyword.kdic` | 話者の設定から参照 | キーワード置換辞書（テキスト形式） |
 | `aitalk_udic/word_dic/bdic/` | 話者の設定から参照 | ユーザー単語辞書（バイナリ形式）。後述の手順で生成します。 |
-| `aitalk_scene_effect_wav/<話者キー>_I_cannot_synthesize.wav` | 任意 | 合成に失敗したときに返す音声。無い場合は HTTP 502 とテキストを返します。 |
+| `aitalk_scene_effect_wav/<話者キー>_I_cannot_synthesize.wav` | 任意 | 合成に失敗したときに返す音声。サンプルには含まれないので、使う場合は各自で用意します。無い場合は HTTP 502 とテキストを返します。 |
 
 `aitalkconfig.ini` の主なキー：
 
